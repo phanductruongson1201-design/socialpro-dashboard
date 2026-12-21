@@ -2217,7 +2217,7 @@ const catalogTimeout=setTimeout(()=>{
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, signInWithCustomToken, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -3364,59 +3364,82 @@ function premiumView(){
 }
 
 
-// Firebase Authentication. Firebase verifies the password on the server. No public email lookup.
+// The owner configures this deployment once when exporting index.html.
+// It is never taken from a URL parameter, browser storage or customer input.
+const accountEndpoint = 'https://script.google.com/macros/s/AKfycbyehpZ0k6-zorAMyKY5ZUXCLA7OOgh-aV3uKWnp2hIQwUt3kOT1NPqVK5MhNPZGvMWCVA/exec';
+async function requestAccount(data) {
+  const fail=code=>{throw Object.assign(new Error('Account request failed'),{code})};
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,250}\/exec$/.test(accountEndpoint))fail('notConfigured');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),45000);
+  try{
+    const res=await fetch(accountEndpoint,{
+      method:'POST',mode:'cors',credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:controller.signal
+    });
+    if(!res.ok)fail('unavailable');
+    const r=await res.json();
+    if(r?.app!=='socialpro-accounts-spark-v1'||r.project!==firebaseConfig.projectId)fail('notConfigured');
+    if(r.ok!==true)fail(typeof r.code==='string'?r.code:'unavailable');
+    if(typeof r.email!=='string'||!r.email.includes('@')||!r.uid)fail('unavailable');
+    return r;
+  }finally{clearTimeout(timer)}
+}
 let busyAccount=false;
 async function runAccount(action){
   if(busyAccount)return;
   const registering=action==='register';
-  const prefix=registering?'reg':'login';
-  const username=$(prefix+'-username').value.trim();
-  const passwordField=$(prefix+'-password');
+  const prefix=registering?'reg':'login', userField=$(prefix+'-username'), passwordField=$(prefix+'-password');
+  const username=userField.value.trim();
   if(!username||username.includes('@')||(registering&&!/^[A-Za-z0-9_]{4,32}$/.test(username))){
-    authMessage(tr('Nhập tên tài khoản, không nhập địa chỉ email.','Enter your username, not your email.'));
-    $(prefix+'-username').focus();
-    return;
+    authMessage(registering?tr('Tên tài khoản cần 4–32 ký tự gồm chữ không dấu, số hoặc dấu gạch dưới.','Use 4–32 letters, digits or underscores.'):tr('Vui lòng nhập tên tài khoản.','Please enter your username.'));
+    userField.focus();return;
   }
+  const btn=$(prefix+'-btn'), controls=['login-btn','reg-btn','tab-login','tab-register','forgot-btn'].map($);
+  const label=btn.textContent;
+  const data={action,username,password:passwordField.value};
+  if(registering)data.email=$('reg-email').value.trim();
   busyAccount=true;
-  const btn=$(prefix+'-btn'),controls=['login-btn','reg-btn','tab-login','tab-register','forgot-btn'].map($);
   controls.forEach(c=>c.disabled=true);
   btn.setAttribute('aria-busy','true');
-  const label=btn.textContent;
   btn.textContent=tr('Đang xử lý…','Please wait…');
   authMessage('');
-  try{
-    const data={action,username,password:passwordField.value};
-    if(registering)data.email=$('reg-email').value.trim();
-    const result=await call('socialAccount',data);
-    if(registering&&result?.registered){
-      $('auth-register').reset();
-      switchAuth('login');
-      $('login-username').value=username;
-      authMessage(tr('Đã tạo tài khoản. Vui lòng đăng nhập bằng tên tài khoản.','Account created. Log in with your username.'),true);
-      return;
+  let created=false;
+  try {
+    const result=await requestAccount(data);
+    created=registering;
+    const credential=await signInWithEmailAndPassword(auth,result.email,data.password);
+    if(credential.user.uid!==result.uid) {
+      await signOut(auth);
+      throw new Error('Account mismatch');
     }
-    if(!result?.token)throw Error();
-    await signInWithCustomToken(auth,result.token);
-    $('auth-login').reset();
-    $('auth-register').reset();
-    resetForm.reset();
+    $('auth-login').reset();$('auth-register').reset();resetForm.reset();
   }catch(err){
-    const retry=tr('Chưa kết nối được dịch vụ tài khoản. Vui lòng thử lại sau.','Account service unavailable. Please try later.');
+    const retry=tr('Chưa kết nối được dịch vụ tài khoản. Kiểm tra mạng hoặc báo quản trị viên.','Account service unavailable. Check your connection or contact support.');
+    const invalid=tr('Tên tài khoản hoặc mật khẩu không đúng. Hãy kiểm tra cả chữ hoa và chữ thường.','Incorrect username or password. Check capitalization.');
+    const limit=tr('Đã có nhiều yêu cầu. Vui lòng thử lại sau vài phút.','Too many requests. Please try again later.');
     const messages={
-      'functions/unauthenticated':tr('Tên tài khoản hoặc mật khẩu không đúng. Hãy kiểm tra cả chữ hoa và chữ thường.','Incorrect username or password. Check capitalization.'),
-      'functions/already-exists':tr('Tên tài khoản hoặc email đã được sử dụng.','Username or email already in use.'),
-      'functions/invalid-argument':tr('Kiểm tra lại thông tin đã nhập và độ dài mật khẩu.','Check your details and password length.'),
-      'functions/resource-exhausted':tr('Bạn đã thử nhiều lần. Vui lòng đợi vài phút.','Too many requests. Please try again later.'),
+      denied:invalid,exists:tr('Tên tài khoản hoặc email đã được sử dụng.','Username or email already in use.'),
+      invalid:tr('Kiểm tra tên tài khoản, email và độ dài mật khẩu.','Check your details and password length.'),
+      storage:tr('Chưa kết nối được cơ sở dữ liệu. Hãy báo quản trị viên kiểm tra Firestore.','Contact support to check the database connection.'),
+      config:tr('Quản trị viên cần kiểm tra cấu hình đăng nhập Firebase.','Contact support to check Firebase Authentication.'),
+      notConfigured:tr('Quản trị viên cần kiểm tra liên kết Apps Script.','Contact support to check the account service URL.'),
+      uncertain:tr('Chưa xác nhận được hồ sơ. Hãy thử đăng nhập trước khi đăng ký lại.','Try signing in before registering again.'),
+      busy:limit,limit,'auth/too-many-requests':limit,'auth/invalid-credential':invalid,
       'auth/network-request-failed':tr('Vui lòng kiểm tra kết nối mạng.','Check your internet connection.')
     };
-    authMessage(messages[err.code]||retry);
+    if(created) {
+      $('auth-register').reset();switchAuth('login');$('login-username').value=username;
+      authMessage(tr('Đã tạo tài khoản. Vui lòng đăng nhập bằng tên tài khoản.','Account created. Sign in with your username.'),true);
+    }else{
+      const text=Object.prototype.hasOwnProperty.call(messages,err.code)?messages[err.code]:retry;
+      authMessage(text===retry&&registering?text+tr(' Thử đăng nhập trước khi đăng ký lại.',' Try logging in before registering again.'):text);
+    }
     $('auth-alert').scrollIntoView({block:'nearest'});
   }finally{
-    passwordField.value='';
+    data.password='';passwordField.value='';
     controls.forEach(c=>c.disabled=false);
-    btn.textContent=label;
-    btn.removeAttribute('aria-busy');
-    busyAccount=false;
+    btn.textContent=label;btn.removeAttribute('aria-busy');busyAccount=false;
   }
 }
 window.doLogin=()=>runAccount('login');
@@ -3464,6 +3487,11 @@ onAuthStateChanged(auth,user=>{
     if(auth.currentUser?.uid!==user.uid)return;
     if(!snapshot.exists()){
       authMessage(tr('Không tìm thấy hồ sơ SocialPro. Vui lòng liên hệ hỗ trợ.','No SocialPro profile found. Please contact support.'));
+      return;
+    }
+    if(snapshot.data().locked===true){
+      signOut(auth).catch(()=>{});
+      authMessage(tr('Tài khoản đang bị khóa. Liên hệ hỗ trợ.','This account is locked.'));
       return;
     }
     const data=snapshot.data(),name=data.username||user.email.split('@')[0];
