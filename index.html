@@ -113,6 +113,20 @@ h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.12}
 .auth-foot button{font-weight:600;color:var(--accent)}
 #auth-alert{color:var(--red);padding:12px 0 0}
 #auth-alert.success{color:var(--accent3)}
+#auth-reset{margin-top:0;min-width:0;grid-template-columns:minmax(0,1fr)}
+.reset-heading{display:flex;gap:12px;align-items:center}
+.reset-heading h2{font-size:21px;line-height:1.25}
+.reset-icon{background:var(--pale);color:var(--accent);display:grid;place-items:center;border-radius:12px;width:44px;height:44px;flex:none}
+.reset-hint{color:var(--text2);line-height:1.55}
+#reset-email{font-size:16px;scroll-margin-top:96px}
+#reset-email[aria-invalid=true]{border-color:var(--red)}
+#reset-status{padding:12px 14px;font-size:13px;line-height:1.55;border-radius:10px;color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent);overflow-wrap:anywhere}
+#reset-status.success{color:var(--text);background:var(--pale);border:1px solid var(--outline)}
+#reset-btn{height:auto;min-height:44px;line-height:1.4;white-space:normal}
+#reset-btn:disabled{opacity:.75;cursor:wait}
+#reset-back{min-height:32px}
+#auth-card{scroll-margin-top:84px}
+
 #global-alert{position:fixed;right:16px;top:76px;max-width:min(400px,calc(100vw - 32px));z-index:10000;box-shadow:var(--shadow);background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--accent3);padding:14px 18px;border-radius:10px;font-size:14px}
 #global-alert.error{border-left-color:var(--red)}
 /* Content sections */
@@ -832,6 +846,139 @@ body:has(.modal-overlay.open){overflow:hidden}
 #panel #sp-order .sp-server:has(input:focus-visible){outline:2px solid var(--blue)}
 #panel #sp-page .sp-tier .sp-btn svg{color:inherit}
 
+</style><style>
+/* Phone layout for authenticated pages. Desktop keeps its own navigation. */
+#sp-dock,#panel .sp-phone-only{display:none}
+@media (max-width:720px){
+  html.signed-in{scroll-padding:66px 0 calc(76px + env(safe-area-inset-bottom,0px))}
+  .signed-in body{-webkit-text-size-adjust:100%}
+  #panel{
+    --head:56px;--dock:54px;--edge:clamp(10px,2.8vw,16px);
+    --safe:env(safe-area-inset-bottom,0px);--card-bg:var(--bg);--card-line:var(--border);
+    --bar-line:var(--border);--alert-bg:#fffbeb;--alert-stroke:#f5d68e;--alert-color:#b42323;
+    --control-bg:var(--tile);--tab-blue:#2563eb;
+  }
+  .dark #panel{
+    --bg:#030712;--card-bg:#0b111e;--card-line:#151c29;--bar-line:#1c2231;--control-bg:#030712;
+    --alert-bg:#1b150f;--alert-stroke:#694910;--alert-color:#f04546;
+    --accent:#4285f4;--tab-blue:#3b82f6;--sky:#0ea5e9;--muted:#9ba9be;--text:#f6f8fc;
+    --pale:#0c1830;--outline:#245888;--border:#202736;--border2:#192130;
+  }
+  #panel .sp-desktop-only{display:none}
+  #panel .sp-phone-only{display:inline}
+  #sp-head{padding:0 13px;gap:7px;background:var(--bg);border-bottom:1px solid var(--bar-line)}
+  #sp-head button{min-height:32px;height:32px;justify-content:center;gap:6px;padding:0 6px;border-radius:10px;font-size:12px;font-weight:550}
+  #sp-head>button>svg,#sp-head #sp-toggle svg{width:15px;height:15px;stroke-width:2}
+  #sp-head #sp-toggle{width:29px;padding:0}
+  #sp-head #sp-toggle svg{width:17px;height:17px}
+  #sp-head>button[data-go=deposit],#sp-head #sp-lang{border:1px solid var(--border);padding:0 9px}
+  #sp-head>button[data-go=deposit]{flex-shrink:1;min-width:0;padding-inline:10px}
+  #sp-head>button[data-go=deposit] span:last-child{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis}
+  #sp-head [data-info=balance] i{font-style:normal;margin-left:.27em}
+  #sp-head>button[data-go=deposit] svg{width:14px;height:14px}
+  #sp-head #sp-lang{width:32px;font-size:11px}
+  #sp-head .sp-notify::after{background:#e32626;top:5px;right:3px;border:0;width:9px;height:9px}
+  #sp-head #sp-person{width:34px;padding:0;flex-shrink:0}
+  #sp-head #sp-person b{width:28px;height:28px;font-size:11px;font-weight:450;background:var(--pale)}
+  #sp-head .sp-menu{right:12px;top:calc(100% - 2px)}
+  #sp-head .sp-menu button{justify-content:flex-start;min-height:42px;gap:12px;font-size:14px}
+  #sp-wrap{padding:calc(var(--head) + 11px) var(--edge) calc(var(--dock) + var(--safe) + 24px)}
+  #sp-page{min-width:0;margin-bottom:16px}
+  #sp-page[data-page=dashboard] .sp-alert{background:var(--alert-bg);border:1px solid var(--alert-stroke);font-size:12px;line-height:18px;color:var(--alert-color);display:flex;align-items:flex-start;gap:11px;padding:10px 12px 11px 14px;margin-bottom:18px;border-radius:11px}
+  #sp-page[data-page=dashboard] .sp-alert>svg{flex:none;width:18px;height:18px;margin-top:1px;color:#f4a919;stroke-width:2}
+  #sp-page[data-page=dashboard] .sp-alert a{font-weight:600;text-underline-offset:2px}
+  #sp-page[data-page=dashboard] #sp-dismiss{width:33px;height:34px;flex-shrink:0;align-items:center;justify-content:center;margin:-7px -7px -7px auto}
+  #panel #sp-dismiss svg{width:14px;height:14px}
+  #panel .sp-greeting,#panel .sp-metric,#sp-page[data-page=dashboard]>.sp-grid>.sp-box{
+    border:1px solid var(--card-line);background:var(--card-bg);border-radius:11px;
+  }
+  #panel .sp-greeting{padding:18px}
+  #panel .sp-greeting h1{font-size:18px;letter-spacing:-.1px;font-weight:600;line-height:25px}
+  #panel .sp-greeting p{font-size:12.4px;letter-spacing:.08px;color:var(--muted);line-height:18px;margin-top:3px}
+  #panel .sp-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:18px 0}
+  #panel .sp-metric{padding:10px;gap:11px;min-height:62px}
+  #panel .sp-metric>span:first-child{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px;background:color-mix(in srgb,currentColor 10%,transparent)}
+  #panel .sp-metric svg{width:15px;height:15px;stroke-width:1.85}
+  #panel .sp-metric>span:last-child{min-width:0;flex:1}
+  #panel .sp-metric strong{font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.12px}
+  #panel .sp-metric strong.sp-long{font-size:12px;font-variant-numeric:tabular-nums}
+  #panel .sp-metric small{font-size:11px;line-height:16px;margin-top:4px;color:var(--muted);letter-spacing:-.07px}
+  #sp-page[data-page=dashboard]>.sp-grid>.sp-box{padding:15px 14px;gap:15px;border-color:var(--bar-line)}
+  #sp-page[data-page=dashboard] .sp-title.big{gap:7px;line-height:23px;font-size:16px;font-weight:650;letter-spacing:-.15px}
+  #sp-page[data-page=dashboard] .sp-title.big svg{width:18px;height:18px}
+  #sp-page[data-page=dashboard] .sp-field{font-size:12px;line-height:18px;gap:6px}
+  #sp-page[data-page=dashboard] #sp-order{gap:14px}
+  #sp-page[data-page=dashboard] #sp-search{
+    background:var(--control-bg);border:1px solid var(--border);min-height:36px;height:36px;
+    padding:0 34px 0 14px;border-radius:10px;font-size:16px;line-height:34px;
+  }
+  #sp-page[data-page=dashboard] #sp-search::placeholder{font-size:12px;color:var(--muted);opacity:1;vertical-align:middle}
+  #sp-page[data-page=dashboard] .sp-search-icon{position:absolute;right:14px;bottom:11px;color:var(--muted);pointer-events:none;width:14px;height:14px}
+  #sp-page[data-page=dashboard] .sp-search-icon svg{display:block;width:14px;height:14px}
+  #sp-page[data-page=dashboard] #sp-filterstrip{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:1px solid var(--bar-line);
+    border-radius:11px;padding:7px;mask-image:none;overflow:visible;
+  }
+  #sp-page[data-page=dashboard] #sp-filterstrip button{
+    border:1px solid var(--bar-line);border-radius:10px;min-width:0;gap:7px;padding:5px 6px;
+    height:38px;font-size:10.5px;font-weight:600;line-height:1.35;
+  }
+  #sp-page[data-page=dashboard] #sp-filterstrip button.active{border-color:#06bed9;background:color-mix(in srgb,#22d3ee 6%,transparent);box-shadow:0 0 0 1px #06b6d410,0 0 10px #06b6d41f}
+  #panel #sp-page[data-page=dashboard] #sp-filterstrip button span{max-width:none}
+  #sp-page[data-page=dashboard] #sp-filterstrip button[data-platform-choice=""]>svg{display:none}
+  #sp-page[data-page=dashboard] #sp-filterstrip button[data-platform-choice=""]::before{content:"";width:23px;height:23px;flex:none;border:1px solid color-mix(in srgb,#06bed9 22%,var(--bar-line));background:radial-gradient(circle,currentColor 2.4px,transparent 3px) var(--control-bg);border-radius:8px}
+  #sp-page #sp-filterstrip .ico-logo{height:23px;width:23px}
+  #sp-page #sp-filterstrip .ico-logo:is(.facebook,.tiktok,.instagram,.youtube,.telegram,.x){background-position:center;background-size:cover;background-repeat:no-repeat;overflow:visible}
+  #sp-page #sp-filterstrip .ico-logo:is(.facebook,.tiktok,.instagram,.youtube,.telegram,.x) svg{display:none}
+  #sp-page #sp-filterstrip .ico-logo.facebook{background-image:url(data:image/webp;base64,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)}
+#sp-page #sp-filterstrip .ico-logo.instagram{background-image:url(data:image/webp;base64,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)}
+#sp-page #sp-filterstrip .ico-logo.tiktok{background-image:url(data:image/webp;base64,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)}
+#sp-page #sp-filterstrip .ico-logo.youtube{background-image:url(data:image/webp;base64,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)}
+#sp-page #sp-filterstrip .ico-logo.telegram{background-image:url(data:image/webp;base64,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)}
+#sp-page #sp-filterstrip .ico-logo.x{background-image:url(data:image/webp;base64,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)}
+  #panel #sp-chat-toggle{right:calc(var(--edge) + 11px);bottom:calc(var(--safe) + var(--dock) + 16px);width:54px;height:54px;background:radial-gradient(circle,#2498ef 46%,#3f82ee 48%);box-shadow:0 4px 12px #0002}
+  #panel #sp-chat-toggle>svg:first-child{display:none}
+  #panel #sp-chat-toggle svg.sp-phone-only{width:26px;height:26px;display:block}
+  #sp-chat{bottom:calc(var(--safe) + var(--dock) + 78px);right:var(--edge)}
+  #sp-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:80;height:calc(var(--dock) + var(--safe));padding:0 4px var(--safe);background:var(--bg);border-top:1px solid var(--bar-line)}
+  #sp-dock button{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:2px;min-width:0;padding:12px 0 0;line-height:13px;white-space:nowrap;color:var(--muted);font-size:9px;font-weight:500}
+  #sp-dock button[aria-current=page]{color:var(--tab-blue)}
+  #sp-dock button span{display:grid;place-items:center;height:19px}
+  #sp-dock button svg{width:18px;height:18px;stroke-width:2}
+  #sp-dock button[data-destination=purchase]{padding:0;gap:3px}
+  #sp-dock button[data-destination=purchase] span{margin-top:-9px;width:43px;height:43px;color:white;background:var(--tab-blue);border-radius:50%;box-shadow:0 3px 14px #0002}
+  .dark #sp-dock button[data-destination=purchase] span{color:#10284c;background:#3c7bdf}
+  #sp-dock button[data-destination=purchase] svg{width:19px;height:19px}
+  #panel.phone-typing :is(#sp-dock,#sp-chat-toggle,#sp-chat),#panel:has(.sp-choices:not([hidden])) #sp-chat-toggle{display:none}
+  #sp-page .sp-choices{max-height:min(290px,41dvh)}
+  #sp-page .sp-field,#sp-page .sp-order-text,#sp-page .sp-table{max-width:100%}
+  #panel .sp-foot{font-size:11px;padding-right:64px}
+  #panel #sp-page :is(input,textarea,select,button){scroll-margin-bottom:6px}
+}
+@media (max-width:380px){
+  #panel .sp-metric{gap:8px;padding:9px 8px}
+  #panel .sp-metric>span:first-child{width:32px;height:32px}
+  #panel .sp-metric small{font-size:10.5px}
+  #panel .sp-greeting{padding:16px}
+  #panel #sp-head{gap:3px;padding:0 9px}
+  #panel #sp-chat-toggle{right:14px;width:48px;height:48px}
+}
+@media (max-width:345px){
+  #panel .sp-metric{padding:8px 6px;gap:6px}
+  #panel .sp-metric>span:first-child{height:27px;width:27px}
+  #panel .sp-metric small{font-size:9.5px}
+  #panel .sp-metric strong{font-size:12px}
+  #panel .sp-metrics{gap:8px}
+  #panel #sp-dock button{font-size:8.5px}
+  #panel #sp-head>button[data-go=deposit]{padding:0 5px}
+  #panel #sp-page[data-page=dashboard] #sp-filterstrip button{font-size:10px;gap:4px}
+}
+@media (min-width:480px) and (max-width:720px){
+  #panel .sp-greeting p,#panel #sp-filterstrip button,#panel #sp-page[data-page=dashboard] .sp-alert{font-size:13px}
+  #panel #sp-dock button{font-size:11px}
+}
+
+
 </style></head>
 <body>
 <header class="top">
@@ -1335,10 +1482,10 @@ SOFTWARE.
         </div>
         <div id="auth-alert" role="status" hidden></div>
         <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
-          <div><label for="login-email">Email</label>
-            <input id="login-email" class="form-input" type="email" name="email" autocomplete="username" data-placeholder="Enter your email" placeholder="Nhập địa chỉ email" required></div>
+          <div><label for="login-username" data-en="Username">Tên tài khoản</label>
+            <input id="login-username" class="form-input" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="128" data-placeholder="Enter your username" placeholder="Nhập tên tài khoản" required></div>
           <div><div class="password-label"><label for="login-password" data-en="Password">Mật khẩu</label>
-            <button type="button" onclick="forgotPassword()" data-en="Forgot password?">Quên mật khẩu?</button></div>
+            <button type="button" id="forgot-btn" aria-controls="auth-reset" onclick="forgotPassword()" data-en="Forgot password?">Quên mật khẩu?</button></div>
             <div class="password-field">
               <input type="password" id="login-password" name="password" class="form-input" placeholder="Nhập mật khẩu" data-placeholder="Enter your password" autocomplete="current-password" minlength="6" required>
               <button type="button" aria-label="Hiện hoặc ẩn mật khẩu" aria-pressed="false" onclick="togglePwd('login-password',this)">
@@ -1348,10 +1495,24 @@ SOFTWARE.
           <button class="submit-btn" id="login-btn" data-en="🔐 Log In">🔐 Đăng Nhập</button>
           <p class="auth-foot"><span data-en="Don't have an account?">Chưa có tài khoản?</span> <button type="button" onclick="switchAuth('register')" data-en="Sign up now">Đăng ký ngay</button></p>
         </form>
+        <form id="auth-reset" hidden novalidate aria-labelledby="reset-title" onsubmit="event.preventDefault();requestPasswordReset()">
+          <div class="reset-heading">
+            <span class="reset-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 7 5a1.7 1.7 0 0 0 2 0l7-5"/></svg></span>
+            <h2 id="reset-title" data-en="Reset password">Đặt lại mật khẩu</h2>
+          </div>
+          <p class="reset-hint" id="reset-hint" data-en="Enter the email you used to sign up for SocialPro. We’ll send you a link to choose a new password.">Nhập email bạn đã dùng để đăng ký SocialPro. Chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới.</p>
+          <div>
+            <label for="reset-email" data-en="Registered email">Email đã đăng ký</label>
+            <input id="reset-email" class="form-input" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="ban@example.com" data-placeholder="you@example.com" required aria-describedby="reset-status">
+          </div>
+          <div id="reset-status" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+          <button class="submit-btn" id="reset-btn" type="submit" data-en="Send reset link">Gửi liên kết đặt lại mật khẩu</button>
+          <p class="auth-foot"><button type="button" id="reset-back" data-en="← Back to login">← Quay lại đăng nhập</button></p>
+        </form>
         <form id="auth-register" onsubmit="event.preventDefault();doRegister()" hidden>
-          <div><label for="reg-username" data-en="Username">Tên đăng nhập</label>
-            <input id="reg-username" class="form-input" name="username" autocomplete="username" placeholder="4–32 ký tự gồm chữ, số hoặc dấu _" data-placeholder="4–32 letters, numbers or underscores" pattern="[A-Za-z0-9_]{4,32}" required></div>
-          <div><label for="reg-email">Email</label><input id="reg-email" class="form-input" type="email" name="email" autocomplete="email" placeholder="Nhập địa chỉ email" data-placeholder="Enter your email" required></div>
+          <div><label for="reg-username" data-en="Username">Tên tài khoản</label>
+            <input id="reg-username" autocapitalize="none" autocorrect="off" spellcheck="false" class="form-input" name="username" autocomplete="username" placeholder="4–32 ký tự gồm chữ, số hoặc dấu _" data-placeholder="4–32 letters, numbers or underscores" pattern="[A-Za-z0-9_]{4,32}" required></div>
+          <div><label for="reg-email" data-en="Recovery email">Email khôi phục</label><input id="reg-email" class="form-input" type="email" name="email" autocomplete="email" placeholder="Nhập địa chỉ email" data-placeholder="Enter your email" required></div>
           <div><label for="reg-password" data-en="Password">Mật khẩu</label><div class="password-field">
               <input type="password" id="reg-password" name="password" class="form-input" placeholder="Tối thiểu 6 ký tự" data-placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required>
               <button type="button" aria-label="Hiện hoặc ẩn mật khẩu" aria-pressed="false" onclick="togglePwd('reg-password',this)">
@@ -1881,19 +2042,110 @@ function authMessage(msg,success=false){
   el.hidden=!msg;
 }
 const loading=()=>authMessage(tr('Chưa kết nối được Firebase. Vui lòng kiểm tra mạng và thử lại.','Firebase unavailable. Check your connection and try again.'));
-window.doLogin=window.doRegister=window.forgotPassword=loading;
+window.doLogin=window.doRegister=loading;
 window.togglePwd=(id,btn)=>{
   const field=$(id);
   field.type=field.type==='password'?'text':'password';
   btn.setAttribute('aria-pressed',String(field.type==='text'));
 };
+const resetForm=$('auth-reset'), resetInput=$('reset-email'), resetBtn=$('reset-btn'), resetStatus=$('reset-status');
+let resetBusy=false,resetSender=null,resetView=0,resetTimer=0,canResendAt=0,requestedEmail='';
+function resetFeedback(vi='',en='',ok=false){
+  resetStatus.dataset.vi=vi;
+  resetStatus.dataset.en=en;
+  resetStatus.textContent=tr(vi,en);
+  resetStatus.hidden=!vi;
+  resetStatus.classList.toggle('success',ok);
+}
+function resetLabel(){
+  clearTimeout(resetTimer);
+  const seconds=Math.ceil((canResendAt-Date.now())/1000);
+  const same=!!requestedEmail&&requestedEmail===resetInput.value.trim().toLowerCase();
+  const waiting=seconds>0&&same;
+  resetBtn.disabled=resetBusy||waiting;
+  resetInput.readOnly=resetBusy;
+  resetForm.setAttribute('aria-busy',String(resetBusy));
+  resetBtn.textContent=resetBusy?tr('Đang gửi…','Sending…'):
+    waiting?tr(`Gửi lại sau ${seconds} giây`,`Resend in ${seconds}s`):
+    same?tr('Gửi lại liên kết','Resend link'):tr('Gửi liên kết đặt lại mật khẩu','Send reset link');
+  if(waiting&&!resetForm.hidden)resetTimer=setTimeout(resetLabel,1000);
+}
 window.switchAuth=tab=>{
   authMessage('');
+  resetView++;
+  const recovering=tab==='reset';
+  $('auth-card').querySelector('.auth-tabs').hidden=recovering;
   for(const name of ['login','register']){
     $('tab-'+name).setAttribute('aria-pressed',String(tab===name));
     $('auth-'+name).hidden=tab!==name;
   }
+  resetForm.hidden=!recovering;
+  resetInput.removeAttribute('aria-invalid');
+  resetFeedback();
+  if(recovering){
+    resetInput.value='';
+    $('login-password').value='';
+    $('auth-card').scrollIntoView({block:'center'});
+    resetInput.focus({preventScroll:true});
+  }
+  resetLabel();
 };
+window.forgotPassword=()=>switchAuth('reset');
+$('reset-back').onclick=()=>{
+  resetInput.value='';
+  switchAuth('login');
+  $($('login-username').value?'login-password':'login-username').focus();
+};
+resetInput.addEventListener('input',()=>{
+  resetInput.removeAttribute('aria-invalid');
+  resetFeedback();
+  resetLabel();
+});
+resetForm.addEventListener('keydown',event=>{
+  if(event.key==='Escape')$('reset-back').click();
+});
+$('locale').addEventListener('click',resetLabel);
+window.requestPasswordReset=async()=>{
+  if(resetBusy||resetForm.hidden||resetBtn.disabled)return;
+  const email=resetInput.value.trim();
+  if(!email||!resetInput.validity.valid||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    resetInput.setAttribute('aria-invalid','true');
+    resetFeedback('Vui lòng nhập địa chỉ email hợp lệ.','Please enter a valid email address.');
+    resetInput.focus();
+    return;
+  }
+  if(!resetSender){
+    resetFeedback('Chưa kết nối được dịch vụ tài khoản. Kiểm tra mạng và tải lại trang.','Account services are unavailable. Check your connection and reload the page.');
+    return;
+  }
+  const view=resetView;
+  resetBusy=true;
+  resetFeedback();
+  resetLabel();
+  try{
+    try{await resetSender(email)}
+    catch(err){if(err.code!=='auth/user-not-found')throw err}
+    requestedEmail=email.toLowerCase();
+    canResendAt=Date.now()+30000;
+    if(view!==resetView)return;
+    resetFeedback(`Nếu ${email} đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu. Hãy kiểm tra cả thư mục Spam và dùng liên kết mới nhất.`,`If ${email} is registered, you’ll receive a password reset link. Check spam and use the newest link.`,true);
+  }catch(err){
+    if(view!==resetView)return;
+    const errors={
+      'auth/invalid-email':['Email không hợp lệ. Vui lòng kiểm tra lại.','Enter a valid email address.'],
+      'auth/too-many-requests':['Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau vài phút.','Too many requests. Try again in a few minutes.'],
+      'auth/network-request-failed':['Chưa gửi được yêu cầu. Kiểm tra kết nối mạng rồi thử lại.','Check your internet connection and try again.'],
+      'auth/quota-exceeded':['Đã hết lượt gửi email. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.','Email quota reached. Try again later or contact support.'],
+      'auth/operation-not-allowed':['Chức năng đặt lại mật khẩu chưa được bật. Hãy liên hệ hỗ trợ.','Password resets are disabled. Contact support.']
+    };
+    resetFeedback(...(errors[err.code]||['Chưa gửi được yêu cầu. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.','Unable to request a reset. Try again later or contact support.']));
+  }finally{
+    resetBusy=false;
+    resetLabel();
+    if(view===resetView)resetStatus.scrollIntoView({block:'nearest'});
+  }
+};
+if(new URLSearchParams(location.search).get('reset')==='1')window.forgotPassword();
 let currentPage='home',requestedPlatform='',afterLogin='dashboard';
 window.showSection=(name,push=true)=>{
   closeMenu();
@@ -1922,7 +2174,7 @@ window.openAuth=tab=>{
   closeMenu();
   switchAuth(tab);
   $('auth-card').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  $(tab==='login'?'login-email':'reg-username').focus({preventScroll:true});
+  $(tab==='login'?'login-username':'reg-username').focus({preventScroll:true});
 };
 document.querySelectorAll('[data-platform]').forEach(link=>{
   link.onclick=()=>{
@@ -1965,8 +2217,8 @@ const catalogTimeout=setTimeout(()=>{
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, serverTimestamp, onSnapshot, collection, query, where, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getAuth, signInWithCustomToken, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, onSnapshot, collection, query, where, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAccwBvfUMMsrt4HHLB9EYJSKQq_nchtjA",
@@ -2295,7 +2547,94 @@ const nowDate=new Date();
 const inMonth=d=>d.getMonth()===nowDate.getMonth()&&d.getFullYear()===nowDate.getFullYear();
 const monthly=()=>ledger.transactions.filter(t=>inMonth(t.time)).reduce((a,t)=>a+Number(t.amount||0),0);
 const support=`<a href="https://zalo.me/0935748199" target="_blank" rel="noopener noreferrer">${icon('messages-square')} Zalo · 0935748199</a><a href="https://t.me/BulkMail_Pro" target="_blank" rel="noopener noreferrer">${icon('send')} Telegram</a>`;
+// Signed-in phone controls. Reuse the dashboard's existing pages and wallet.
+const phoneMedia=matchMedia('(max-width:720px)');
+const phoneBar=document.createElement('nav');
+phoneBar.id='sp-dock';
+el.append(phoneBar);
+const phoneSteps=[
+ ['dashboard','house','Trang chủ','Home'],
+ ['deposit','wallet','Nạp Tiền','Add funds'],
+ ['purchase','shopping-cart','Mua dịch vụ','Buy services'],
+ ['orders','clipboard-list','Đơn hàng','Orders'],
+ ['account','user-round','Tài khoản','Account']
+];
+function phoneTheme(entering=true){
+  let saved;
+  try{saved=localStorage.getItem('sp-theme')}catch{}
+  if(!saved){
+    root.classList.toggle('dark',entering&&phoneMedia.matches);
+    updateTheme();
+  }
+  if($('sp-theme'))$('sp-theme').innerHTML=icon(root.classList.contains('dark')?'sun':'moon');
+}
+function phoneDestination(){
+  if(!phoneMedia.matches||!session())return;
+  let current=mode;
+  if(mode==='dashboard'&&(page.querySelector('.sp-grid')?.getBoundingClientRect().top??Infinity)<=$('sp-head').offsetHeight+30)current='purchase';
+  if(mode==='buy')current=tabIndex===1?'orders':'purchase';
+  if(mode==='premium')current='purchase';
+  if(mode==='scheduled')current='orders';
+  if(mode==='transactions')current='deposit';
+  if(phoneBar.dataset.active===current)return;
+  phoneBar.dataset.active=current;
+  for(const button of phoneBar.children){
+    if(button.dataset.destination===current)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+}
+function paintPhoneBar(){
+  if(!phoneMedia.matches||!session())return;
+  phoneBar.setAttribute('aria-label',tr('Điều hướng chính','Main navigation'));
+  if(phoneBar.lang!==root.lang||!phoneBar.children.length){
+    phoneBar.lang=root.lang;
+    phoneBar.innerHTML=phoneSteps.map(([target,ico,vi,en])=>`<button type="button" data-destination="${target}"><span>${icon(ico)}</span>${tr(vi,en)}</button>`).join('');
+    delete phoneBar.dataset.active;
+  }
+  phoneDestination();
+}
+phoneBar.addEventListener('click',e=>{
+  const button=e.target.closest('[data-destination]');
+  if(!button||!session())return;
+  const target=button.dataset.destination;
+  closeDrawer();hidePopups();
+  if(target==='purchase'){
+    if(mode!=='dashboard')showSection('dashboard');
+    const orderCard=page.querySelector('.sp-grid');
+    if(orderCard)window.scrollTo({top:window.scrollY+orderCard.getBoundingClientRect().top-$('sp-head').offsetHeight-10,behavior:'instant'});
+  }else if(target===mode)window.scrollTo(0,0);
+  else showSection(target);
+  phoneDestination();
+});
+let mobileFrame=0;
+window.addEventListener('scroll',()=>{
+  if(!phoneMedia.matches||!session()||mode!=='dashboard'||mobileFrame)return;
+  mobileFrame=requestAnimationFrame(()=>{mobileFrame=0;phoneDestination()});
+},{passive:true});
+phoneMedia.addEventListener('change',()=>{
+  if(!session())return;
+  phoneTheme();paintPhoneBar();syncProfile();
+});
+function phoneKeyboard(){
+  const editing=document.activeElement?.matches('input,textarea,[contenteditable=true]');
+  el.classList.toggle('phone-typing',Boolean(editing&&window.visualViewport&&innerHeight-window.visualViewport.height>145));
+}
+window.visualViewport?.addEventListener('resize',phoneKeyboard);
+el.addEventListener('focusout',()=>requestAnimationFrame(phoneKeyboard));
+function phoneMessage(){
+  const chat='<a href="https://t.me/BulkMail_Pro" target="_blank" rel="noopener noreferrer">';
+  if(sandbox)return tr('Bạn đang dùng <b>tài khoản demo</b>. Liên hệ '+chat+'Telegram</a> nếu bạn cần hỗ trợ.','This is a <b>demo account</b>. For support, contact us on '+chat+'Telegram</a>.');
+  return tr('Bạn <b>chưa liên kết Telegram</b>? Liên hệ '+chat+'tại đây</a> để được hướng dẫn bảo mật tài khoản.','Need help securing your account? Contact us on '+chat+'Telegram</a>.');
+}
+const phoneChat=`<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="sp-phone-only">
+ <path d="M20 10.5c0 4.2-4 7.4-9.1 7.4a12 12 0 0 1-2.1-.2L4.5 20l.7-3.7A7.1 7.1 0 0 1 2 10.5C2 6.3 6 3 11 3s9 3.3 9 7.5Z"/>
+ <path d="M21.3 10.4a6.2 6.2 0 0 1-1.8 8l.5 2.7-3.3-1.5-1.9.1"/>
+ <path d="M7.3 10.5h.1m3.5 0h.1m3.5 0h.1" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+
+
 function resetPanel(){
+  phoneTheme(false);
   ledgerRequest++;ledger={orders:[],transactions:[]};ledgerError=false;
   buyDraft=null;scheduled=[];clearTimeout(timerHandle);service=null;filter='';openGroup='';dismissed=false;
   page.replaceChildren();$('sp-head').replaceChildren();nav.replaceChildren();closeDrawer();hidePopups();
@@ -2382,7 +2721,16 @@ async function readLedger(){
 function syncProfile(){
   if(!session())return;
   const info={balance:money(session().balance),total:money(session().total_deposit),month:ledgerError?'—':money(monthly()),name:username(),rank:currentTier()};
-  el.querySelectorAll('[data-info]').forEach(n=>n.textContent=info[n.dataset.info]);
+  el.querySelectorAll('[data-info]').forEach(n=>{
+    const value=info[n.dataset.info];
+    n.textContent=value;
+    if(n.dataset.info==='balance'&&n.closest('#sp-head')&&phoneMedia.matches&&value.endsWith('đ')){
+      const unit=document.createElement('i');
+      unit.textContent='đ';
+      n.replaceChildren(value.slice(0,-1),unit);
+    }
+    if(n.matches('.sp-metric strong'))n.classList.toggle('sp-long',n.textContent.length>12);
+  });
 }
 function closeDrawer(){
   el.classList.remove('mobile-open');$('veil').hidden=true;
@@ -2395,6 +2743,7 @@ function hidePopups(except){
   el.querySelectorAll('[data-popup]').forEach(n=>n.setAttribute('aria-expanded',String(!$(n.dataset.popup)?.hidden)));
 }
 function header(){
+  phoneTheme();paintPhoneBar();
   $('sp-head').innerHTML=`<button id="sp-toggle" aria-label="Thu gọn hoặc mở menu" aria-controls="rail">${icon(isMobile()?'menu':'panel-left-close')}</button>
   ${spLink('deposit',`<span class="sp-blue">${icon('wallet')}</span><span data-info="balance"></span>`,'')}
   <div class="sp-push"></div>
@@ -2417,7 +2766,7 @@ function header(){
   syncProfile();closeDrawer();
 }
 $('sp-chat-toggle').dataset.popup='sp-chat';
-$('sp-chat-toggle').innerHTML=icon('messages-square');
+$('sp-chat-toggle').innerHTML=icon('messages-square')+phoneChat;
 $('sp-chat').innerHTML=`<div style="padding:10px">${title('headset','Hỗ trợ SocialPro')}</div>`+support;
 const systemRoutes=['account','api','child','affiliate','pricing','terms'];
 function sidebar(){
@@ -2464,6 +2813,7 @@ window.showSection=(name,push=true)=>{
   if(['dashboard','orders','transactions','deposit','statistics','account'].includes(mode))readLedger();
 };
 function render(){
+  paintPhoneBar();
   page.dataset.page=mode;
   const pages={dashboard:homeView,buy:purchaseView,orders:ordersView,deposit:depositView,transactions:activityView,scheduled:scheduleView,statistics:statisticsView,pricing:priceView,account:accountView,api:apiView,child:childView,affiliate:affiliateView,terms:termsView,premium:premiumView};
   if(mode==='dashboard')homeView();else (pages[mode]||homeView)();syncProfile();
@@ -2530,7 +2880,7 @@ function metrics(){
   return '<div class="sp-metrics">'+[['dollar-sign','var(--sky)','balance','Số dư hiện tại','deposit'],['calendar-range','#f8b10c','month','Tổng nạp tháng '+(nowDate.getMonth()+1),'transactions'],['layers','#12d086','total','Tổng nạp','statistics'],['diamond','var(--accent)','rank','Cấp bậc','pricing']].map(([i,c,k,t,p])=>spLink(p,`<span style="color:${c}">${icon(i)}</span><span><strong data-info="${k}"></strong><small>${t}</small></span>`,'sp-metric')).join('')+'</div>';
 }
 function homeView(){
-  page.innerHTML=`${dismissed?'':`<div class="sp-note sp-warn sp-alert">${icon('circle-alert')}<span>${sandbox?'Bạn đang dùng <b>tài khoản demo</b>. Số dư và đơn hàng chỉ dùng để xem thử.':'Cần hỗ trợ? Liên hệ <a href="https://t.me/BulkMail_Pro" target="_blank" rel="noopener noreferrer">Telegram</a> của SocialPro. Không chia sẻ mật khẩu hay mã OTP.'}</span><button id="sp-dismiss" aria-label="Đóng thông báo">${icon('x')}</button></div>`}
+  page.innerHTML=`${dismissed?'':`<div class="sp-note sp-warn sp-alert">${icon('circle-alert')}<span class="sp-phone-only">${phoneMessage()}</span><span class="sp-desktop-only">${sandbox?'Bạn đang dùng <b>tài khoản demo</b>. Số dư và đơn hàng chỉ dùng để xem thử.':'Cần hỗ trợ? Liên hệ <a href="https://t.me/BulkMail_Pro" target="_blank" rel="noopener noreferrer">Telegram</a> của SocialPro. Không chia sẻ mật khẩu hay mã OTP.'}</span><button id="sp-dismiss" aria-label="Đóng thông báo">${icon('x')}</button></div>`}
     <div class="sp-greeting"><h1>${tr('Xin chào','Hello')}, <span data-info="name"></span></h1>
     <p>${tr('Chào mừng bạn đến với trang quản lý của chúng tôi! Hãy khám phá các tính năng và dịch vụ mà chúng tôi cung cấp để nâng cao trải nghiệm của bạn.','Welcome to SocialPro! Explore our services and manage your orders here.')}</p></div>
     ${metrics()}${orderLayout(true)}`;
@@ -2569,8 +2919,8 @@ function picker(type,label,short,list){
   <div class="sp-choices" id="${id}" hidden>${list.map(i=>`<button type="button" data-service="${i.id}" class="${(short?inGroup(i,service):i===service)?'chosen':''}">${serviceText(i,short)}</button>`).join('')}</div></div>`;
 }
 function homePickers(s,list){
-  return `<div class="sp-field"><label for="sp-search">TÌM DỊCH VỤ:</label><input id="sp-search" autocomplete="off" placeholder="--- Tìm dịch vụ theo tên hoặc mã ---"><div id="sp-results" class="sp-choices" hidden></div></div>
-    <div id="sp-filterstrip" class="sp-filter">${['',...activePlatforms()].map(n=>`<button title="${n?attr(plabel(n)):'All Service'}" data-platform-choice="${attr(n)}" class="${filter===n?'active':''}">${n?mark(n)+'<span>'+esc(plabel(n))+'</span>':icon('layout-dashboard')+'<span>All Service</span>'}</button>`).join('')}</div>
+  return `<div class="sp-field"><label for="sp-search">TÌM DỊCH VỤ:</label><input id="sp-search" autocomplete="off" placeholder="--- Tìm dịch vụ theo tên hoặc mã ---"><span aria-hidden="true" class="sp-search-icon sp-phone-only">${icon('chevrons-up-down')}</span><div id="sp-results" class="sp-choices" hidden></div></div>
+    <div id="sp-filterstrip" class="sp-filter">${['',...activePlatforms()].map(n=>`<button title="${n?attr(plabel(n)):'All Service'}" data-platform-choice="${attr(n)}" class="${filter===n?'active':''}" aria-pressed="${filter===n}">${n?mark(n)+'<span class="sp-desktop-only">'+esc(plabel(n))+'</span><span class="sp-phone-only">'+esc(n==='TikTok'?'Tik Tok':n==='X'?'X / Twitter':n)+'</span>':icon('layout-dashboard')+'<span>All Service</span>'}</button>`).join('')}</div>
     ${picker('groups','DỊCH VỤ:',true,uniqueGroups(catalog.filter(i=>!filter||filter===i.platform)))}
     ${!list.length?'':picker('machines','Chọn máy chủ',false,list)}
     ${s.empty?'':`<div class="sp-note machine-summary"><strong>Mã máy chủ: ${s.id}</strong><p><b>Lưu ý :</b> ${s.preview?'Giá tham khảo, chưa mở bán.':s.maintenance?'Máy chủ đang bảo trì.':esc(s.notice||'')}</p></div>
@@ -2658,6 +3008,7 @@ function bindPurchase(){
   if(!form)return;
   if($('sp-search')){
     const input=$('sp-search'),results=$('sp-results');
+    if(phoneMedia.matches)input.placeholder='---Tìm dịch vụ theo tên hoặc mã---';
     input.oninput=input.onfocus=()=>{
       hidePopups();const q=keyOf(input.value.trim());
       const matches=catalog.filter(s=>keyOf([s.empty?'':s.id,s.platform,groupName(s),s.name].join(' ')).includes(q));
@@ -2922,7 +3273,7 @@ function accountView(){
   const login=auth.currentUser?.metadata?.lastSignInTime||nowDate;
   page.innerHTML=tabs([icon('user')+' Thông Tin Cá Nhân',icon('shield')+' Bảo mật'],tabIndex)+`
   <div class="sp-split sp-box" style="gap:38px">
-    <div class="sp-stack">${tabIndex?`${title('shield-check','Bảo mật tài khoản')}<p>Tài khoản đăng nhập bằng email. Không cung cấp mật khẩu, mã xác minh hoặc khóa API cho người khác.</p>
+    <div class="sp-stack">${tabIndex?`${title('shield-check','Bảo mật tài khoản')}<p>Đăng nhập bằng tên tài khoản và mật khẩu. Email dùng để khôi phục mật khẩu. Không cung cấp mật khẩu, mã xác minh hoặc khóa API cho người khác.</p>
     <p class="sp-muted">Email · ${esc($('profile-email').textContent)}</p>${spLink('api','Xem tài liệu API V2')}`:`
       ${title('user','Thông Tin Cá Nhân')}
       <div class="sp-split stay">${info.map(([i,t,v])=>`<div class="sp-data"><p>${icon(i)}${t}</p>${v}</div>`).join('')}</div>
@@ -3013,45 +3364,66 @@ function premiumView(){
 }
 
 
-// Firebase Authentication. Never send user credentials to a service provider.
-async function authRequest(btn,action){
-  if(btn.disabled)return;
-  btn.disabled=true;
+// Firebase Authentication. Firebase verifies the password on the server. No public email lookup.
+let busyAccount=false;
+async function runAccount(action){
+  if(busyAccount)return;
+  const registering=action==='register';
+  const prefix=registering?'reg':'login';
+  const username=$(prefix+'-username').value.trim();
+  const passwordField=$(prefix+'-password');
+  if(!username||username.includes('@')||(registering&&!/^[A-Za-z0-9_]{4,32}$/.test(username))){
+    authMessage(tr('Nhập tên tài khoản, không nhập địa chỉ email.','Enter your username, not your email.'));
+    $(prefix+'-username').focus();
+    return;
+  }
+  busyAccount=true;
+  const btn=$(prefix+'-btn'),controls=['login-btn','reg-btn','tab-login','tab-register','forgot-btn'].map($);
+  controls.forEach(c=>c.disabled=true);
+  btn.setAttribute('aria-busy','true');
+  const label=btn.textContent;
+  btn.textContent=tr('Đang xử lý…','Please wait…');
   authMessage('');
-  try{await action()}
-  catch(err){
-    const messages={
-      'auth/email-already-in-use':tr('Email này đã đăng ký. Vui lòng đăng nhập.','Email already registered. Please log in.'),
-      'auth/weak-password':tr('Vui lòng chọn mật khẩu mạnh hơn.','Please choose a stronger password.'),
-      'auth/invalid-email':tr('Địa chỉ email chưa đúng.','Enter a valid email address.'),
-      'auth/too-many-requests':tr('Thử lại sau ít phút.','Please try again in a few minutes.'),
-      'auth/network-request-failed':tr('Vui lòng kiểm tra kết nối mạng.','Check your internet connection.'),
-      'permission-denied':tr('Chưa thể lưu hồ sơ. Hãy liên hệ hỗ trợ.','Unable to save profile. Contact support.')
-    };
-    authMessage(messages[err.code]||(btn.id==='login-btn'?tr('Kiểm tra lại email và mật khẩu.','Check your email and password.'):tr('Không thể hoàn tất. Vui lòng thử lại.','Unable to complete the request. Please try again.')));
-  }finally{btn.disabled=false}
-}
-window.doLogin=()=>authRequest($('login-btn'),async()=>{
-  await signInWithEmailAndPassword(auth,$('login-email').value.trim(),$('login-password').value);
-  $('auth-login').reset();
-});
-let creatingProfile=false;
-window.doRegister=()=>authRequest($('reg-btn'),async()=>{
-  const username=$('reg-username').value.trim(),email=$('reg-email').value.trim();
-  creatingProfile=true;
   try{
-    const {user}=await createUserWithEmailAndPassword(auth,email,$('reg-password').value);
-    await setDoc(doc(db,'users',user.uid),{uid:user.uid,username,email:user.email,balance:0,created_at:serverTimestamp()});
+    const data={action,username,password:passwordField.value};
+    if(registering)data.email=$('reg-email').value.trim();
+    const result=await call('socialAccount',data);
+    if(registering&&result?.registered){
+      $('auth-register').reset();
+      switchAuth('login');
+      $('login-username').value=username;
+      authMessage(tr('Đã tạo tài khoản. Vui lòng đăng nhập bằng tên tài khoản.','Account created. Log in with your username.'),true);
+      return;
+    }
+    if(!result?.token)throw Error();
+    await signInWithCustomToken(auth,result.token);
+    $('auth-login').reset();
     $('auth-register').reset();
-  }finally{creatingProfile=false}
-});
-window.forgotPassword=async()=>{
-  const input=$('login-email');
-  if(!input.reportValidity())return;
-  try{
-    await sendPasswordResetEmail(auth,input.value.trim());
-    authMessage(tr('Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu.','If this email is registered, a reset link will arrive shortly.'),true);
-  }catch{authMessage(tr('Chưa thể gửi email. Vui lòng thử lại sau.','Unable to send the email. Please try later.'))}
+    resetForm.reset();
+  }catch(err){
+    const retry=tr('Chưa kết nối được dịch vụ tài khoản. Vui lòng thử lại sau.','Account service unavailable. Please try later.');
+    const messages={
+      'functions/unauthenticated':tr('Tên tài khoản hoặc mật khẩu không đúng. Hãy kiểm tra cả chữ hoa và chữ thường.','Incorrect username or password. Check capitalization.'),
+      'functions/already-exists':tr('Tên tài khoản hoặc email đã được sử dụng.','Username or email already in use.'),
+      'functions/invalid-argument':tr('Kiểm tra lại thông tin đã nhập và độ dài mật khẩu.','Check your details and password length.'),
+      'functions/resource-exhausted':tr('Bạn đã thử nhiều lần. Vui lòng đợi vài phút.','Too many requests. Please try again later.'),
+      'auth/network-request-failed':tr('Vui lòng kiểm tra kết nối mạng.','Check your internet connection.')
+    };
+    authMessage(messages[err.code]||retry);
+    $('auth-alert').scrollIntoView({block:'nearest'});
+  }finally{
+    passwordField.value='';
+    controls.forEach(c=>c.disabled=false);
+    btn.textContent=label;
+    btn.removeAttribute('aria-busy');
+    busyAccount=false;
+  }
+}
+window.doLogin=()=>runAccount('login');
+window.doRegister=()=>runAccount('register');
+resetSender=email=>{
+  auth.languageCode=tr('vi','en');
+  return sendPasswordResetEmail(auth,email);
 };
 window.doChangePassword=async btn=>{
   const value=$('new-password').value;
@@ -3091,7 +3463,7 @@ onAuthStateChanged(auth,user=>{
   unsubscribeUser=onSnapshot(doc(db,'users',user.uid),snapshot=>{
     if(auth.currentUser?.uid!==user.uid)return;
     if(!snapshot.exists()){
-      if(!creatingProfile)authMessage(tr('Không tìm thấy hồ sơ SocialPro. Vui lòng liên hệ hỗ trợ.','No SocialPro profile found. Please contact support.'));
+      authMessage(tr('Không tìm thấy hồ sơ SocialPro. Vui lòng liên hệ hỗ trợ.','No SocialPro profile found. Please contact support.'));
       return;
     }
     const data=snapshot.data(),name=data.username||user.email.split('@')[0];
