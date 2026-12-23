@@ -73,6 +73,37 @@ dialog{border:0;border-radius:18px;width:min(480px,95vw);padding:0;color:inherit
 
 .authcard{max-width:460px}.authcard p{overflow-wrap:anywhere}.profile strong{max-width:165px;display:block;overflow:hidden;text-overflow:ellipsis}.details b{overflow-wrap:anywhere;min-width:0}.details .between{gap:15px}.person b,.person small{overflow-wrap:anywhere}.person{min-width:0}.person>div{min-width:0}#provider strong{font-size:16px} .hint{overflow-wrap:anywhere}
 @media(max-width:760px){.scroll td .person small{max-width:58vw;white-space:normal}.scroll td .person b{white-space:normal}.heading h1{font-size:23px}.authcard{padding:28px 18px}}
+#gate{grid-template-columns:minmax(0,1fr);background:radial-gradient(ellipse at 50% 20%,#e7f0ff 0%,transparent 64%),#f5f8fd;padding:28px 16px}
+#gate .authcard{width:100%;max-width:444px;box-shadow:0 12px 48px #2347800d,0 2px 7px #23478006;padding:34px 36px 25px}
+#gate .logo{margin-bottom:20px}
+#gate h1{letter-spacing:-.65px}
+#authmsg{font-size:13.5px;line-height:1.6;margin:8px auto 22px}
+#authmsg[data-type="error"],#authmsg[data-type="success"]{border-radius:9px;padding:10px 12px;font-size:13px;text-align:left;margin-top:16px}
+#authmsg[data-type="error"]{background:#fff1f2;color:#b31835}
+#authmsg[data-type="success"]{background:#e9faf4;color:#05694c}
+#gate form{text-align:left}
+#gate label{display:block;font-weight:600}
+#gate input{font-size:14px;height:46px;line-height:1.4;padding:10px 13px;border-radius:10px}
+#gate label+input,#gate .passgroup{margin-top:7px}
+#gate button:focus-visible,#gate a:focus-visible{outline:3px solid #729efb;outline-offset:2px}
+#gate input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #2563f51a}
+#gate input::placeholder{color:#8794a9}
+#gate .admin-pair{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+#gate .inline-button,#show-password{background:transparent;box-shadow:none;border:0;min-height:24px;padding:0;color:var(--blue)}
+#gate .inline-button:hover{text-decoration:underline}
+#gate .passgroup{position:relative}
+#admin-password{padding-right:48px!important}
+#show-password{position:absolute;right:4px;top:3px;border-radius:7px;height:40px;width:40px;color:var(--sub)}
+#show-password[aria-pressed="true"] .strike{display:none}
+#gate .primary{font-size:14px;min-height:46px;width:100%;border-radius:10px}
+#gate form .primary{margin-top:23px}
+#gate .primary svg{width:17px;height:17px}
+#gate #back-to-login{width:100%;margin-top:15px}
+#gate .client-link{display:flex;justify-content:center;align-items:center;color:var(--sub);gap:7px;font-weight:500;border-top:1px solid var(--line);padding-top:19px;margin-top:24px;font-size:13px}
+#gate .client-link:hover,#gate #show-password:hover{color:var(--blue)}
+.client-link svg{width:16px;height:16px}
+#retry-auth{width:100%;margin-top:10px}
+@media(max-width:540px){#gate .authcard{padding:28px 21px 22px}#gate input{font-size:16px}#gate h1{font-size:23px}}
 </style></head><body><svg style="display:none" aria-hidden="true"><symbol id="ad-layout-dashboard" viewBox="0 0 24 24">
   <rect width="7" height="9" x="3" y="3" rx="1" />
   <rect width="7" height="5" x="14" y="3" rx="1" />
@@ -226,7 +257,29 @@ SOFTWARE.
         <path fill="#51dcff" d="m45 1 1.7 5.1L52 8l-5.3 1.5L45 15l-1.7-5.5L38 8l5.3-1.9Z"/>
       </svg>
       <span>Social<b>Pro</b><small>.vn</small></span>
-    </a><h1>Quản trị hệ thống</h1><p id="authmsg">Đang kiểm tra quyền truy cập…</p><a href="index.html" class="primary">Về trang khách hàng</a></div></div>
+    </a><h1 id="entry-title">Quản trị hệ thống</h1>
+<p id="authmsg" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+<form id="admin-signin" hidden method="post" aria-labelledby="entry-title">
+  <label for="admin-name">Tên tài khoản</label>
+  <input id="admin-name" type="text" autocomplete="username" placeholder="Nhập tên tài khoản" required maxlength="128" spellcheck="false" autocapitalize="off" autocorrect="off">
+  <div class="admin-pair"><label for="admin-password">Mật khẩu</label><button class="inline-button" id="open-recovery" type="button">Quên mật khẩu?</button></div>
+  <div class="passgroup">
+    <input id="admin-password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required minlength="6" maxlength="4096">
+    <button id="show-password" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="strike" d="M3 3l18 18"/></svg>
+    </button>
+  </div>
+  <button class="primary" type="submit" id="admin-go"><span>Đăng nhập quản trị</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ad-arrow-right"/></svg></button>
+</form>
+<form id="admin-recovery" method="post" aria-labelledby="entry-title" hidden>
+  <label for="admin-mail">Email khôi phục</label>
+  <input id="admin-mail" type="email" required placeholder="ban@example.com" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false">
+  <button class="primary" type="submit" id="send-reset">Gửi liên kết đặt lại mật khẩu</button>
+  <button id="back-to-login" class="inline-button" type="button">← Quay lại đăng nhập</button>
+</form>
+<button id="switch-account" class="primary" type="button" hidden>Đăng xuất và đổi tài khoản</button>
+<button id="retry-auth" type="button" hidden>Thử lại</button>
+<a href="index.html" class="client-link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ad-globe"/></svg>Trang khách hàng</a></div></div>
 <div id="app" hidden>
 <div id="shade" hidden></div>
 <aside><div class="logoarea"><a class="logo" href="index.html" aria-label="SocialPro.VN" >
@@ -951,9 +1004,9 @@ const needed={users:['users'],home:['users','orders','orderCosts'],reports:['use
 const loaded=new Set();
 function fail(msg){throw Error(msg)}
 function ensure(s){if(!s||session!==s||s.uid!==auth.currentUser?.uid)fail('Phiên đăng nhập đã thay đổi.')}
-function hideApp(t){
+function hideApp(t,kind="denied"){
   ++revision;session=null;dialog.close();drawer(false);
-  $('gate').hidden=false;$('app').hidden=true;$('authmsg').textContent=t;
+  $('gate').hidden=false;$('app').hidden=true;entryView(kind,t);
   for(const el of [main,dialog,$('provider'),$('identity'),$('toast'),document.querySelector('nav')])el.replaceChildren();
   $('toast').hidden=true;$('refresh').disabled=false;
   loaded.clear();for(const k of tables)data[k]=[];
@@ -1035,10 +1088,138 @@ async function loadView(force=false){
   main.innerHTML='<div class="box empty">'+esc(safeError(e))+' '+button('sync','Thử lại')+'</div>';
  }finally{if(revision===r)$('refresh').disabled=false}
 }
+const accountEndpoint = 'https://script.google.com/macros/s/AKfycbyehpZ0k6-zorAMyKY5ZUXCLA7OOgh-aV3uKWnp2hIQwUt3kOT1NPqVK5MhNPZGvMWCVA/exec';
+async function requestAccount(data) {
+  const fail=code=>{throw Object.assign(new Error('Account request failed'),{code})};
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,250}\/exec$/.test(accountEndpoint))fail('notConfigured');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),45000);
+  try{
+    const res=await fetch(accountEndpoint,{
+      method:'POST',mode:'cors',credentials:'omit',redirect:'follow',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:controller.signal
+    });
+    if(!res.ok)fail('unavailable');
+    const r=await res.json();
+    if(r?.app!=='socialpro-accounts-spark-v1'||r.project!==firebaseConfig.projectId)fail('notConfigured');
+    if(r.ok!==true)fail(typeof r.code==='string'?r.code:'unavailable');
+    if(typeof r.email!=='string'||!r.email.includes('@')||!r.uid)fail('unavailable');
+    return r;
+  }finally{clearTimeout(timer)}
+}
+const entry=$('admin-signin'), reset=$('admin-recovery'), pass=$('admin-password'), reveal=$('show-password');
+let entryBusy=false,slowTimer,lastReset=0;
+const message=(text,type='')=>{$('authmsg').dataset.type=type;$('authmsg').textContent=text};
+const intro='Đăng nhập bằng tài khoản SocialPro đã được cấp quyền quản trị.';
+function visibility(visible){
+ pass.type=visible?'text':'password';
+ reveal.setAttribute('aria-pressed',String(visible));
+ reveal.setAttribute('aria-label',visible?'Ẩn mật khẩu':'Hiện mật khẩu');
+}
+function entryView(kind,text){
+ clearTimeout(slowTimer);pass.value='';visibility(false);
+ $('entry-title').textContent=kind==='reset'?'Đặt lại mật khẩu':'Quản trị hệ thống';
+ entry.hidden=kind!=='login';reset.hidden=kind!=='reset';
+ $('switch-account').hidden=kind!=='denied'||!auth?.currentUser;
+ $('retry-auth').hidden=kind!=='denied';
+ message(text,kind==='denied'?'error':'');
+ if(kind==='checking'){
+   slowTimer=setTimeout(()=>{
+     if(!$('gate').hidden&&entry.hidden&&reset.hidden){
+       message('Chưa xác minh được quyền truy cập. Kiểm tra kết nối mạng và thử lại.','error');
+       $('retry-auth').hidden=false;
+       $('switch-account').hidden=!auth?.currentUser;
+     }
+   },15000);
+ }
+}
+function pending(state){
+ entryBusy=state;
+ for(const field of [...entry.elements,...reset.elements])field.disabled=state;
+ $('admin-go').querySelector('span').textContent=state?'Đang xác minh…':'Đăng nhập quản trị';
+ $('send-reset').textContent=state?'Đang gửi…':'Gửi liên kết đặt lại mật khẩu';
+}
+function explain(err){
+ const code=String(err?.code||'');
+ if(['denied','invalid','auth/invalid-credential','auth/invalid-login-credentials','auth/user-disabled','auth/wrong-password','auth/user-not-found'].includes(code))
+  return 'Không thể đăng nhập. Kiểm tra tên tài khoản và mật khẩu SocialPro.';
+ if(['limit','busy','auth/too-many-requests','auth/quota-exceeded'].includes(code))
+  return 'Có nhiều yêu cầu liên tiếp. Vui lòng đợi vài phút rồi thử lại.';
+ if(code==='storage'||code==='config'||code==='notConfigured')return 'Chưa kết nối được dịch vụ tài khoản. Hãy kiểm tra cấu hình Apps Script và Firebase.';
+ if(code==='auth/multi-factor-auth-required')return 'Tài khoản cần xác minh hai bước. Vui lòng liên hệ hỗ trợ.';
+ return 'Chưa thể đăng nhập. Kiểm tra đường truyền và thử lại.';
+}
+function wireEntry(base,lib){
+ reveal.onclick=()=>visibility(pass.type==='password');
+ $('retry-auth').onclick=()=>location.reload();
+ $('open-recovery').onclick=()=>{
+   entryView('reset','Nhập email khôi phục đã đăng ký với SocialPro.');
+   $('admin-mail').focus();
+ };
+ $('back-to-login').onclick=()=>{
+   reset.reset();entryView('login',intro);
+   ($('admin-name').value?pass:$('admin-name')).focus();
+ };
+ reset.onsubmit=async e=>{
+   e.preventDefault();if(entryBusy||reset.hidden||auth.currentUser)return;
+   if(Date.now()-lastReset<30000){message('Vui lòng đợi 30 giây trước khi gửi lại.','error');return}
+   pending(true);
+   try{
+     auth.languageCode='vi';
+     try{await lib.sendPasswordResetEmail(auth,$('admin-mail').value.trim())}
+     catch(err){if(err.code!=='auth/user-not-found')throw err}
+     lastReset=Date.now();
+     if(!reset.hidden)message('Nếu email đã đăng ký, bạn sẽ nhận được liên kết đặt lại mật khẩu. Hãy kiểm tra cả thư mục thư rác.','success');
+   }catch(err){
+     if(!reset.hidden)message('Chưa gửi được yêu cầu. Kiểm tra địa chỉ email và thử lại sau.','error');
+   }finally{pending(false)}
+ };
+ entry.onsubmit=async e=>{
+   e.preventDefault();if(entryBusy||entry.hidden||auth.currentUser)return;
+   const username=$('admin-name').value.trim();
+   if(!username||username.includes('@')){
+     message('Vui lòng nhập tên tài khoản SocialPro. Email chỉ dùng để khôi phục mật khẩu.','error');
+     $('admin-name').focus();return;
+   }
+   const generation=epoch;
+   pending(true);message('Đang xác minh tài khoản…');
+   let isolated,temp;
+   try{
+     const result=await requestAccount({action:'login',username,password:pass.value});
+     if(generation!==epoch||auth.currentUser)return;
+     // Verify the returned UID before placing a session in the shared Firebase app.
+     isolated=base.initializeApp(firebaseConfig,'admin-check-'+crypto.randomUUID());
+     temp=lib.initializeAuth(isolated,{persistence:lib.inMemoryPersistence});
+     const {user}=await lib.signInWithEmailAndPassword(temp,result.email,pass.value);
+     if(user.uid!==result.uid||user.email?.toLowerCase()!==result.email.toLowerCase())throw {code:'denied'};
+     if(generation!==epoch||auth.currentUser)return;
+     await lib.updateCurrentUser(auth,user);
+   }catch(err){
+     if(generation===epoch&&!auth.currentUser)message(explain(err),'error');
+   }finally{
+     pass.value='';visibility(false);
+     if(temp)await lib.signOut(temp).catch(()=>{});
+     if(isolated)await base.deleteApp(isolated).catch(()=>{});
+     pending(false);
+     if(!entry.hidden)pass.focus({preventScroll:true});
+   }
+ };
+ const logout=async()=>{
+   if(busy)return toast('Vui lòng chờ thao tác hiện tại hoàn tất.',true);
+   try{
+     await lib.signOut(auth);
+     entry.reset();reset.reset();
+   }catch{toast('Đăng xuất chưa thành công. Vui lòng thử lại.',true)}
+ };
+ $('logout').onclick=logout;
+ $('switch-account').onclick=logout;
+}
+
 function observe(user){
  const generation=++epoch;
- stopRole?.(); stopProfile?.();
- hideApp(user?'Đang kiểm tra quyền quản trị…':'Đăng nhập bằng tài khoản quản trị tại trang khách hàng, rồi mở lại trang này trên cùng trình duyệt.');
+ stopRole?.();stopProfile?.();stopRole=null;stopProfile=null;
+ entry.reset();reset.reset();
+ hideApp(user?'Đang kiểm tra quyền quản trị…':intro,user?'checking':'login');
  if(!user)return;
  const uid=user.uid;
  const denied=e=>{if(generation===epoch){stopProfile?.();stopProfile=null;hideApp(safeError(e))}};
@@ -1047,7 +1228,7 @@ function observe(user){
   if(generation!==epoch||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
   if(snap.data()?.enabled!==true){
     stopProfile?.();stopProfile=null;
-    return hideApp('Tài khoản chưa có quyền quản trị. Chủ dự án cần cấp quyền trong Firestore tại admins theo UID của tài khoản này.');
+    return hideApp('Tài khoản này chưa có quyền quản trị. Đổi sang tài khoản đã được cấp quyền hoặc liên hệ chủ trang.');
   }
   if(stopProfile)return;
   stopProfile=fs.onSnapshot(fs.doc(db,'users',uid),watch,profile=>{
@@ -1056,7 +1237,7 @@ function observe(user){
    if(session?.uid===uid)return;
    session={uid,name:String(profile.data().username||user.displayName||user.email?.split('@')[0]||'Admin')};
    $('mode').textContent='Firebase Spark';$('mode').className='pill green';
-   $('app').hidden=false;$('gate').hidden=true;indexes();route();
+   clearTimeout(slowTimer);$('app').hidden=false;$('gate').hidden=true;indexes();route();
   },denied);
  },denied);
 }
@@ -1065,9 +1246,10 @@ async function connect(){
  const [base,lib,store]=await Promise.all(['app','auth','firestore'].map(n=>import(root+'firebase-'+n+'.js')));
  const app=base.initializeApp(firebaseConfig);
  fs=store;auth=lib.getAuth(app);db=fs.getFirestore(app);
- $('logout').onclick=async()=>{await lib.signOut(auth);location.replace('index.html')};
+ wireEntry(base,lib);
  lib.onAuthStateChanged(auth,observe,e=>hideApp(safeError(e)));
 }
+entryView('checking','Đang kiểm tra phiên đăng nhập…');
 connect().catch(()=>hideApp('Không tải được Firebase. Kiểm tra mạng và mở trang qua GitHub Pages.'));
 
 </script></body></html>
