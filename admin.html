@@ -36,7 +36,7 @@ main{padding:26px 30px 50px;max-width:1750px;margin:auto}h1{font-size:25px;font-
 .pill{display:inline-flex;align-items:center;gap:6px;color:#1261dc;background:#eaf3ff;border-radius:7px;font-size:11.5px;font-weight:550;padding:4px 9px;white-space:nowrap}
 .pill.green{color:#07845d;background:#e8f9f1}.pill.orange{color:#b36609;background:#fff3dc}.pill.red{color:#cd4351;background:#fff0f1}.pill.gray{color:#63718b;background:#f0f3f9}
 .pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-#menu{display:none}
+
 .filters{padding:18px 20px}.filters .search{display:flex;align-items:center;gap:8px;background:#fff;padding-left:12px;flex:1;min-width:185px;max-width:405px;border:1px solid #dfe5ef;border-radius:9px;color:var(--sub)}.filters .search input{border:none;min-width:0;padding-left:0}
 .scroll{overflow:auto;scrollbar-width:thin}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:13px}
 th,td{padding:13px 16px;border-bottom:1px solid #edf0f6;vertical-align:middle}th{font-size:12px;color:#65738d;font-weight:550;background:#f8fafe;padding-block:11px;border-top:1px solid #edf0f6}
@@ -52,7 +52,7 @@ dialog{border:0;border-radius:18px;width:min(480px,95vw);padding:0;color:inherit
 .platform{display:inline-flex;align-items:center;gap:8px;max-width:235px}.platform svg{flex-shrink:0;width:18px;height:18px;fill:currentColor;stroke:none}
 .mainvalue{font-size:17px;font-weight:650}.statusline{font-size:12px;color:var(--sub)}
 @media(max-width:1180px){:root{--rail:202px}main{padding:22px 18px}header{padding:0 20px}.metric{padding:14px}.metrics{gap:10px}.spark{width:22%}.menu{padding:11px 9px}.logoarea{padding-left:15px}.charts{grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)}}
-@media(max-width:1000px){:root{--rail:0px}#menu{display:inline-flex}aside{width:230px;transform:translateX(-101%);transition:transform .18s}.drawer aside{transform:translateX(0)}#shade{position:fixed;inset:0;background:#0a19355c;z-index:11}.crumb{display:none}header{height:62px;gap:12px}.metric .row{font-size:12px}}
+@media(max-width:1000px){:root{--rail:0px}aside{width:230px;transform:translateX(-101%);transition:transform .18s}.drawer aside{transform:translateX(0)}#shade{position:fixed;inset:0;background:#0a19355c;z-index:11}.crumb{display:none}header{height:62px;gap:12px}.metric .row{font-size:12px}}
 @media(max-width:760px){main{padding:20px 14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.charts{grid-template-columns:minmax(0,1fr);gap:0}.box{margin-bottom:14px}.panel-title{padding:15px}.metric{padding:13px}.metric .mark{width:28px;height:28px}.metric strong{font-size:19px}.metric small{max-width:none}.spark,.profile>div{display:none}.heading{margin-bottom:18px}.heading p{font-size:12px}h1{font-size:22px}header{padding:0 12px;gap:8px}.filters{padding:14px}.filters .search{max-width:none;flex-basis:100%}.chart{padding:0 12px 6px}.chart svg{height:193px}.profile{padding-left:10px}.profile .avatar{height:32px;width:32px}.ring{margin:0}.mix{display:flex;align-items:center;justify-content:space-evenly;gap:10px;padding:0 12px 17px}.distribution{padding:0;min-width:51%}.distribution .row{gap:5px}.ring{width:34%;max-width:128px}.ring b{font-size:21px}.distribution small{width:36px}.dialogbody{padding:0 16px 18px}input,textarea,select{font-size:16px}.filters select{font-size:13px}h2{font-size:15px}.controls{gap:6px}.controls button{padding-inline:10px}}
 @media(max-width:380px){.metric .row{font-size:11px;gap:5px}.metric strong{font-size:17px}.distribution small{display:none}.pair{grid-template-columns:1fr}.metric .mark{width:24px;height:24px}.metric{padding:10px}}
 .railfoot .menu{padding-inline:8px;font-size:13px;gap:8px;white-space:nowrap}.railfoot .menu svg:last-child{width:15px}
@@ -104,6 +104,31 @@ dialog{border:0;border-radius:18px;width:min(480px,95vw);padding:0;color:inherit
 .client-link svg{width:16px;height:16px}
 #retry-auth{width:100%;margin-top:10px}
 @media(max-width:540px){#gate .authcard{padding:28px 21px 22px}#gate input{font-size:16px}#gate h1{font-size:23px}}
+#menu{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;color:#334866;border-radius:10px}
+#menu .ico{width:22px;height:22px;stroke-width:2}
+#menu:hover,#menu:focus-visible{color:var(--blue);background:var(--pale)}
+#menu:focus-visible,.logo:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#top-logo{display:none}
+#admin-sidebar{transition:transform .19s ease,visibility 0s;overscroll-behavior:contain}
+#admin-sidebar[inert]{visibility:hidden;transform:translateX(-101%);transition:transform .19s ease,visibility 0s .19s}
+@media(min-width:1001px){
+  .workspace{transition:margin-left .19s ease}
+  body.rail-closed .workspace{margin-left:0}
+  body.rail-closed #top-logo{display:inline-flex}
+  header{padding-left:16px;gap:14px}
+}
+@media(max-width:1000px){
+  body.drawer{overflow:hidden}
+  #admin-sidebar{width:min(280px,90vw)}
+  #top-logo{display:inline-flex;justify-content:center;width:38px;height:40px}
+  #top-logo span{display:none}
+  #top-logo svg{width:34px;height:34px}
+  .logoarea{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:62px;border-bottom:1px solid var(--line)}
+  .logoarea .logo{font-size:21px}
+  .logoarea .logo svg{width:34px;height:34px}
+}
+@media(max-width:374px){header #mode{display:none}}
+@media(prefers-reduced-motion:reduce){#admin-sidebar,#admin-sidebar[inert],.workspace{transition:none}}
 </style></head><body><svg style="display:none" aria-hidden="true"><symbol id="ad-layout-dashboard" viewBox="0 0 24 24">
   <rect width="7" height="9" x="3" y="3" rx="1" />
   <rect width="7" height="5" x="14" y="3" rx="1" />
@@ -245,7 +270,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
-<div id="gate"><div class="authcard"><a class="logo" href="index.html" aria-label="SocialPro.VN" >
+<div id="gate"><div class="authcard"><a class="logo" href="#home" aria-label="SocialPro · Tổng quan quản trị" title="Tổng quan quản trị">
       <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
         <defs>
           <linearGradient id="gate-blue" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#04ceff"/><stop offset=".54" stop-color="#1670ff"/><stop offset="1" stop-color="#2739db"/></linearGradient>
@@ -282,7 +307,7 @@ SOFTWARE.
 <a href="index.html" class="client-link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ad-globe"/></svg>Trang khách hàng</a></div></div>
 <div id="app" hidden>
 <div id="shade" hidden></div>
-<aside><div class="logoarea"><a class="logo" href="index.html" aria-label="SocialPro.VN" >
+<aside id="admin-sidebar" aria-label="Điều hướng quản trị"><div class="logoarea"><a class="logo" href="#home" aria-label="SocialPro · Tổng quan quản trị" title="Tổng quan quản trị">
       <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
         <defs>
           <linearGradient id="brand-blue" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#04ceff"/><stop offset=".54" stop-color="#1670ff"/><stop offset="1" stop-color="#2739db"/></linearGradient>
@@ -296,7 +321,19 @@ SOFTWARE.
       <span>Social<b>Pro</b><small>.vn</small></span>
     </a></div><nav></nav><div class="railfoot"><div id="provider"></div><a class="menu" href="index.html"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-globe"/></svg> Trang khách hàng <svg class="ico" viewBox="0 0 24 24"><use href="#ad-arrow-up-right"/></svg></a></div></aside>
 <div class="workspace">
-<header><button class="plain" id="menu" aria-label="Mở menu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-menu"/></svg></button><div class="crumb">Quản trị <svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-right"/></svg> <strong id="current"></strong></div><div class="spacer"></div><span class="pill" id="mode"></span><button id="refresh" class="plain" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-refresh-cw"/></svg></button><div class="profile"><span class="avatar">A</span><div><strong id="identity">Admin</strong><small>Quản trị viên</small></div></div><button id="logout" class="plain" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-log-out"/></svg></button></header>
+<header><button class="plain" type="button" id="menu" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Ẩn thanh bên"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-menu"/></svg></button><a class="logo" id="top-logo" href="#home" aria-label="SocialPro · Tổng quan quản trị" title="Tổng quan quản trị">
+      <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
+        <defs>
+          <linearGradient id="top-brand-blue" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#04ceff"/><stop offset=".54" stop-color="#1670ff"/><stop offset="1" stop-color="#2739db"/></linearGradient>
+          <linearGradient id="top-brand-glow" x1="0" y1=".65" x2="1" y2=".2"><stop stop-color="#0048eb"/><stop offset=".64" stop-color="#00caff"/><stop offset="1" stop-color="#6df7ff"/></linearGradient>
+        </defs>
+        <path fill="url(#top-brand-blue)" d="M15 7C21 2 36 2 41 7s7 22 2 31c-5 8-15 10-25 9C9 46 6 39 6 30S9 12 15 7Z"/>
+        <path fill="#fff" d="m31 8-19 21h12l-3 14 18-22H28z"/>
+        <path fill="url(#top-brand-glow)" d="M9 25C-2 40 11 36 28 28c12-6 25-15 14-15 15-3 10 7-8 18C14 44-10 47 9 25Z"/>
+        <path fill="#51dcff" d="m45 1 1.7 5.1L52 8l-5.3 1.5L45 15l-1.7-5.5L38 8l5.3-1.9Z"/>
+      </svg>
+      <span>Social<b>Pro</b><small>.vn</small></span>
+    </a><div class="crumb">Quản trị <svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-right"/></svg> <strong id="current"></strong></div><div class="spacer"></div><span class="pill" id="mode"></span><button id="refresh" class="plain" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-refresh-cw"/></svg></button><div class="profile"><span class="avatar">A</span><div><strong id="identity">Admin</strong><small>Quản trị viên</small></div></div><button id="logout" class="plain" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-log-out"/></svg></button></header>
 <main id="main"></main></div></div>
 <dialog id="dialog"></dialog><div role="status" id="toast" hidden></div>
 <script type="module">
@@ -638,11 +675,47 @@ function nav(){
   document.querySelector('nav').innerHTML=sections.map(([title,keys])=>'<h3>'+title+'</h3>'+keys.map(k=>`<a href="#${k}" class="menu ${k===view?'active':''}">${icon(menus[k][1])}${menus[k][0]}${k==='orders'&&loaded.has('orders')?el('count',data.orders.filter(o=>state(o)==='pending').length):''}</a>`).join('')).join('');
   $('current').textContent=menus[view][0];
 }
-function drawer(open){document.body.classList.toggle('drawer',open);$('shade').hidden=!open}
-$('menu').onclick=()=>drawer(!document.body.classList.contains('drawer'));$('shade').onclick=()=>drawer(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
+const sidebar=$('admin-sidebar'), menuToggle=$('menu'), mobile=matchMedia('(max-width:1000px)');
+const workspace=document.querySelector('.workspace'),bar=workspace.querySelector('header'),brand=sidebar.querySelector('.logoarea');
+const sidebarSetting='socialpro.admin.sidebar.hidden';
+let collapsed=false,mobileOpen=false;
+try{collapsed=localStorage.getItem(sidebarSetting)==='1'}catch{}
+function drawer(open){
+  mobileOpen=mobile.matches&&open;
+  const visible=mobile.matches?mobileOpen:!collapsed;
+  const focusButton=document.activeElement===menuToggle||(!visible&&sidebar.contains(document.activeElement));
+  const buttonParent=mobileOpen?brand:bar;
+  if(menuToggle.parentElement!==buttonParent)buttonParent.prepend(menuToggle);
+  document.body.classList.toggle('drawer',mobileOpen);
+  document.body.classList.toggle('rail-closed',!mobile.matches&&collapsed);
+  $('shade').hidden=!mobileOpen;
+  sidebar.inert=!visible;
+  workspace.inert=mobileOpen;
+  menuToggle.setAttribute('aria-expanded',String(visible));
+  menuToggle.title=visible?'Ẩn thanh bên':'Hiện thanh bên';
+  menuToggle.setAttribute('aria-label',menuToggle.title);
+  if(mobileOpen)sidebar.scrollTop=0;
+  if(focusButton||mobileOpen)menuToggle.focus({preventScroll:true});
+}
+menuToggle.onclick=()=>{
+  if(mobile.matches)return drawer(!mobileOpen);
+  collapsed=!collapsed;
+  try{localStorage.setItem(sidebarSetting,collapsed?'1':'0')}catch{}
+  drawer(false);
+};
+$('shade').onclick=()=>drawer(false);
+mobile.addEventListener('change',()=>drawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileOpen)drawer(false)});
 window.addEventListener('hashchange',()=>{if(session)route()});
-document.querySelector('nav').onclick=()=>drawer(false);
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(mobileOpen&&sidebar.contains(link))drawer(false);
+  if(link.classList.contains('logo')&&session&&location.hash==='#home'){
+    e.preventDefault();scrollTo(0,0);
+  }
+});
+drawer(false);
 function route(){
   drawer(false);dialog.close();
   const key=location.hash.slice(1);view=Object.hasOwn(menus,key)?key:'users';
