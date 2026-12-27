@@ -2537,7 +2537,7 @@ async function customerDvs(action,data,owner){
  if(reply.ok||reply.review||reply.refunded)return reply;
  const reason={balance:'Số dư không đủ.',closed:'Máy chủ đang tạm ngừng.',changed:'Dịch vụ đã thay đổi. Hãy chọn lại máy chủ.',
    denied:'Vui lòng đăng nhập lại.',invalid:'Kiểm tra lại thông tin đơn hàng.',key:'Máy chủ chưa được kết nối.',
-   margin:'Giá nguồn vừa thay đổi. Máy chủ tạm ngừng nhận đơn.',provider:'DVSMM chưa sẵn sàng. Hãy thử lại sau.',
+   margin:'Giá nguồn vừa thay đổi. Máy chủ tạm ngừng nhận đơn.',provider:'GIAMXH chưa sẵn sàng. Hãy thử lại sau.',
    notFound:'Dịch vụ nguồn không còn trong danh mục.',unsupported:'Máy chủ chưa hỗ trợ dịch vụ này.'}[reply.code];
  if(reason)throw Object.assign(new Error(reason),{code:'functions/failed-precondition'});
  throw Error('unconfirmed');
@@ -2546,7 +2546,7 @@ async function sendServiceOrder(s,data,owner){
  if(!owner||owner!==auth.currentUser||owner.uid!==session()?.uid)throw Error('session');
  if(!s.spark)return call('socialOrder',data);
  if(!sameService(s,pickService(s.id)))throw Error('changed');
- const reply=await customerDvs('dvsPlace',{...data,version:s.spark},owner);
+ const reply=await customerDvs('giamxhPlace',{...data,version:s.spark},owner);
  if(reply.requestId!==data.requestId||reply.total!==data.quote)throw Error('unconfirmed');
  if(reply.ok&&/^[1-9]\d{0,29}$/.test(reply.order))return {ok:true,order:reply.order};
  return {ok:false,refunded:reply.refunded===true};
@@ -2554,7 +2554,7 @@ async function sendServiceOrder(s,data,owner){
 async function refreshCustomerOrder(id){
  const o=ledger.orders.find(d=>d.id===id);
  if(o?.channel==='apps-script'){
-   const result=await customerDvs('dvsStatus',{orderId:id},auth.currentUser);
+   const result=await customerDvs('giamxhStatus',{orderId:id},auth.currentUser);
    if(!result.ok||!result.status)throw Error('unconfirmed');
    return result;
  }
@@ -3314,7 +3314,7 @@ function homePickers(s,list){
     <div id="sp-filterstrip" class="sp-filter">${['',...activePlatforms()].map(n=>`<button title="${n?attr(plabel(n)):'All Service'}" data-platform-choice="${attr(n)}" class="${filter===n?'active':''}" aria-pressed="${filter===n}">${n?mark(n)+'<span class="sp-desktop-only">'+esc(plabel(n))+'</span><span class="sp-phone-only">'+esc(n==='TikTok'?'Tik Tok':n==='X'?'X / Twitter':n)+'</span>':icon('layout-dashboard')+'<span>All Service</span>'}</button>`).join('')}</div>
     ${picker('groups','DỊCH VỤ:',true,uniqueGroups(catalog.filter(i=>!filter||filter===i.platform)))}
     ${!list.length?'':picker('machines','Chọn máy chủ',false,list)}
-    ${s.empty?'':`<div class="sp-note machine-summary"><strong>Mã máy chủ: ${s.id}</strong><p><b>Lưu ý :</b> ${s.maintenance?'Máy chủ đang bảo trì.':s.spark?esc(s.notice||'Đơn được gửi tự động sang DVSMM.'):s.preview?'Giá tham khảo, chưa mở bán.':esc(s.notice||'')}</p></div>
+    ${s.empty?'':`<div class="sp-note machine-summary"><strong>Mã máy chủ: ${s.id}</strong><p><b>Lưu ý :</b> ${s.maintenance?'Máy chủ đang bảo trì.':s.spark?esc(s.notice||'Đơn được gửi tự động sang GIAMXH.'):s.preview?'Giá tham khảo, chưa mở bán.':esc(s.notice||'')}</p></div>
     <div class="sp-stack machine-time"><b>Thời gian hoàn thành trung bình</b>
       ${s.updated?'<span class="sp-caption">Thời gian cập nhật : '+s.updated+'</span>':''}
       <span class="sv-time">${speedText(s)}${s.speed?' &nbsp; (~'+hourly(s)+'/h)':''}</span>
@@ -3338,7 +3338,7 @@ function orderForm(home){
         <p id="server-caption">Chọn máy chủ ( ấn vào máy chủ để đọc lưu ý )</p>
         ${list.map(radioRow).join('')||'<p class="sp-caption no-server">Chưa có máy chủ khả dụng.</p>'}
         ${!chosenMachine||s.empty?'':`<div class="selected-notes" role="status"><b>Mã máy chủ: ${s.id}</b> · ${exactPrice(s)} / đơn vị
-          <p>${s.maintenance?'Máy chủ đang bảo trì.':s.spark?esc(s.notice||'Đơn được gửi tự động sang DVSMM.'):s.preview?'Giá tham khảo, máy chủ chưa mở bán.':esc(s.notice||'Kiểm tra liên kết công khai và số lượng trước khi đặt.')}</p></div>`}
+          <p>${s.maintenance?'Máy chủ đang bảo trì.':s.spark?esc(s.notice||'Đơn được gửi tự động sang GIAMXH.'):s.preview?'Giá tham khảo, máy chủ chưa mở bán.':esc(s.notice||'Kiểm tra liên kết công khai và số lượng trước khi đặt.')}</p></div>`}
       </div>`}
       ${comments?'<label class="sp-field">Nội dung bình luận, mỗi dòng một nội dung<textarea id="sp-comments" rows="5" maxlength="10000" required></textarea></label>':''}
       ${sub&&s.reaction?'<label class="sp-field">Chọn cảm xúc<select id="sp-reaction">'+['LIKE','LOVE','CARE','HAHA','WOW','SAD','ANGRY'].map(k=>'<option>'+k+'</option>').join('')+'</select></label>':''}
@@ -3628,7 +3628,7 @@ const bulk=(()=>{
        if(!valid())return;
        if(result?.refunded){
          r.stage='review';r.label='Đã hoàn tiền';
-         return message('DVSMM từ chối đơn này. Đã hoàn '+money(r.quote)+' vào ví. Các đơn tiếp theo chưa gửi.',true);
+         return message('GIAMXH từ chối đơn này. Đã hoàn '+money(r.quote)+' vào ví. Các đơn tiếp theo chưa gửi.',true);
        }
        if(!result?.ok){
          r.stage='review';r.label='Chờ đối soát';
@@ -3713,7 +3713,7 @@ async function submitPanelOrder(e){
   if(!Number.isSafeInteger(quantity)||quantity<service.min||quantity>limitFor(service)||total<=0||!Number.isSafeInteger(total))return error('Kiểm tra số lượng và giới hạn của máy chủ.');
   if(total>session().balance)return error('Số dư không đủ. Vui lòng nạp thêm.');
   if(later&&!(start>Date.now()))return error('Chọn thời gian trong tương lai.');
-  if(target.spark&&!confirm('Xác nhận mua 1 đơn với giá '+money(total)+'? Hệ thống trừ tiền ví và gửi đơn đến DVSMM.'))return;
+  if(target.spark&&!confirm('Xác nhận mua 1 đơn với giá '+money(total)+'? Hệ thống trừ tiền ví và gửi đơn đến GIAMXH.'))return;
   const cur=session().uid,btn=$('sp-submit'),label=btn.innerHTML;
   const interval=Number($('sp-interval').value)*60000;
   const data={kind:'smm',id:service.id,quantity,quote,comments,reaction:$('sp-reaction')?.value||'',note:$('sp-note').value.trim()};
@@ -3724,7 +3724,7 @@ async function submitPanelOrder(e){
     let review=false;
     for(const job of jobs){
       if(sandbox&&(later||job.time.getTime()!==start)){scheduled.push(job);continue}
-      const result=await sendServiceOrder(target,job.data,owner);if(result.refunded){error('DVSMM từ chối đơn. Đã hoàn '+money(total)+' vào ví.');showSection('orders');return}if(!result.ok)review=true;
+      const result=await sendServiceOrder(target,job.data,owner);if(result.refunded){error('GIAMXH từ chối đơn. Đã hoàn '+money(total)+' vào ví.');showSection('orders');return}if(!result.ok)review=true;
     }
     if(session()?.uid!==cur)return;
     if(later||times>1)runScheduled();
@@ -3982,15 +3982,15 @@ function apiView(){
     ['Balance','balance',[],{balance:'10.00',currency:'USD'}]
   ];
   const [name,action,fields,response]=docs[tabIndex];
-  const url='https://dvsmm.com/api/v2';
+  const url='https://giamxh.com/api/v2';
   page.innerHTML=heading('book-open','Tài liệu API','Hướng dẫn sử dụng API V2')+`<div class="sp-box sp-stack">
     <div class="sp-stack" style="max-width:550px;gap:22px">
     ${row('API URL','<code>'+url+'</code> '+copyCell(url,''))}
-    ${row('API Key','<a target="_blank" rel="noopener noreferrer" href="https://dvsmm.com/profile">Tài khoản nhà cung cấp ↗</a>')}
+    ${row('API Key','<a target="_blank" rel="noopener noreferrer" href="https://giamxh.com/tai-lieu-api">GIAMXH · chọn Lấy tại đây ↗</a>')}
     ${row('HTTP Method','<span class="sp-pill">POST</span>')}
     ${row('Content-Type','application/json') }${row('Response','JSON')}
     </div>
-    <p class="sp-note">${icon('shield')} Tài liệu tham khảo của DVSMM. Chỉ gọi API từ máy chủ. Không dán khóa vào trang này.</p>
+    <p class="sp-note">${icon('shield')} Tài liệu tham khảo của GIAMXH. Chỉ gọi API từ máy chủ. Không dán khóa vào trang này.</p>
     <div>${tabs(docs.map(d=>d[0]),tabIndex)}${title('globe',name)}
     ${table(['Parameters','Description'],[['key','API Key'],['action',action],...fields].map(([k,v])=>`<tr><td class="sp-blue"><code>${k}</code></td><td class="sp-muted">${v}</td></tr>`).join(''))}</div>
     <div class="sp-row sp-between">Example response · Dữ liệu minh họa ${copyCell(JSON.stringify(response,null,2))}</div>
