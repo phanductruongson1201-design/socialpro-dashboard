@@ -166,6 +166,14 @@ nav h3{margin-top:15px}nav .menu{padding-block:10px}
 
 
 </style><style>
+#dialog .dvs-box{background:var(--pale);padding:14px;border-radius:14px;min-width:0}
+#dialog .dvs-box>label{font-weight:700}
+#dialog .dvs-config:not([hidden]),#dialog .dvs-pricing:not([hidden]){display:grid;gap:10px;margin-top:10px}
+#dialog .dvs-config[hidden],#dialog .dvs-pricing[hidden]{display:none}
+#dialog .dvs-result{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;border-left:3px solid var(--blue);padding:5px 10px}
+#dialog .dvs-test{color:var(--blue);align-self:end;min-height:40px}
+#dialog .dvs-box .pair>*{min-width:0}
+#dialog .dvs-box small{line-height:1.5}
 #new-product:not([hidden]){display:grid;gap:14px;padding:14px;background:var(--pale);border-radius:12px}
 .state-picker{display:inline-block;min-height:33px;border-radius:9px;padding:6px 8px;cursor:pointer;font-weight:600;font-size:12px}
 .state-picker.on{background:#e4f8f1;color:#047357;border-color:#b8eadb}
@@ -945,7 +953,7 @@ function renderTable(){
     }else{
       items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||s.active===(filter==='on'))&&match(s.id,s.name,s.category,s.platform,s.notice));
       cols=['Nền tảng','Dịch vụ','Mã','Giới hạn','Giá / lượt','Trạng thái',''];
-      fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(r.category)+'</b>'+(r.accept?' <span class="pill">Nhận đơn</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),unit(r.price),stockControl('service',r.id,r.active,'máy chủ '+r.id),button('editService','Chỉnh sửa',r.id,'mini')];
+      fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(r.category)+'</b>'+(r.accept?' <span class="pill">DVSMM #'+r.providerId+'</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),unit(r.price),stockControl('service',r.id,r.active,'máy chủ '+r.id),button('editService','Chỉnh sửa',r.id,'mini')];
     }
   }else if(view==='premium'){
     items=products.flatMap(p=>p.packages.map(pkg=>({product:p.name,about:p.desc,i:p.index,j:pkg.index,...pkg}))).filter(r=>(!group||String(r.i)===group)&&(!filter||r.inStock===(filter==='on'))&&match(r.product,r.about,r.name,r.desc)).sort((a,b)=>Number(!!b.added)-Number(!!a.added));
@@ -1079,7 +1087,6 @@ async function run(request,key){
  busy=true;if(submit)submit.disabled=true;
  try{
    if(['money','refund'].includes(request.action)&&request.amount>=1000000&&prompt('Giao dịch lớn. Nhập lại số tiền '+money(request.amount)+' bằng chữ số để xác nhận.')!==String(request.amount))fail('Đã hủy giao dịch lớn.');
-   if(request.accept===true)await verifyShopServer();
    const result=await save(request,key,s);
    if(session!==s)return;
    dialog.close();
@@ -1100,8 +1107,9 @@ function orderDialog(o){
  const actions=[];
  if(!o.settled&&!o.refund_amount&&(waiting||manual&&/Chờ giao/.test(o.status)))actions.push(button('complete',manual?'Đã giao tài khoản':'Xác nhận hoàn thành',id,'primary'));
  if(!o.settled&&!o.refund_amount&&(waiting||/Chờ giao|^Một phần|^Đã hủy/.test(o.status)))actions.push(button('refund','Hoàn tiền',id,'danger'));
+ if(o.channel==='apps-script'&&o.api_order_id&&!o.settled&&!realized(o))actions.push(button('dvsRefresh','Cập nhật DVSMM',id,'primary'));
  if(realized(o))actions.push(button('cost','Cập nhật giá vốn',id));
- popup('Đơn #'+labelId(o),details({'Mã nội bộ':id,'Khách hàng':byUser.get(o.uid)?.username||o.uid,'Dịch vụ':o.service_name,'Liên kết / liên hệ':o.link,'Ghi chú':o.note||'—','Mã dịch vụ':o.service_id,'Bình luận':o.comments,'Mã giảm giá':o.coupon,'Chiết khấu':num(o.discount)+'%','Số lượng':num(o.quantity),'Còn lại':o.remains,'Đã trừ':money(o.total_price),'Đã hoàn':money(o.refund_amount),'Giá vốn':cost?money(cost.cost)+(cost.estimated?' (tạm tính)':''):'Chưa có','Trạng thái':o.status,'Thời gian':date(o.created_at)})+
+ popup('Đơn #'+labelId(o),details({'Mã nội bộ':id,'Khách hàng':byUser.get(o.uid)?.username||o.uid,'Dịch vụ':o.service_name,'Liên kết / liên hệ':o.link,'Ghi chú':o.note||'—','Mã dịch vụ':o.service_id,'Mã dịch vụ DVSMM':o.provider_service_id,'Bình luận':o.comments,'Mã giảm giá':o.coupon,'Chiết khấu':num(o.discount)+'%','Số lượng':num(o.quantity),'Còn lại':o.remains,'Đã trừ':money(o.total_price),'Đã hoàn':money(o.refund_amount),'Giá vốn':cost?money(cost.cost)+(cost.estimated?' (tạm tính)':''):'Chưa có','Trạng thái':o.status,'Thời gian':date(o.created_at)})+
  (o.status==='Chờ xử lý thủ công'?'<p>Đây là đơn chờ xử lý thủ công. Chỉ xác nhận sau khi giao dịch vụ.</p>':waiting?'<p>Đối chiếu trên DVSMM trước khi xác nhận hoặc hoàn tiền. Không gửi lại đơn. Chờ ít nhất 2 phút từ lúc tạo.</p>':'')+
  (manual&&!realized(o)?'<p>Giao tài khoản qua kênh riêng trước khi xác nhận. Không ghi mật khẩu vào nhật ký.</p>':'')+(roleView()?'':actions.join('')));
 }
@@ -1127,6 +1135,19 @@ async function clickAction(action,id){
  case 'money':{
    const form=popup('Điều chỉnh số dư','<p class="muted">Tiền chuyển khoản đã được cộng tự động. Chỉ dùng mục này để sửa sai lệch sau khi kiểm tra lịch sử ví.</p>'+details({'Khách hàng':u.email,'Số dư hiện tại':money(u.balance)})+choice('Loại giao dịch','kind',{credit:'Cộng tiền điều chỉnh',debit:'Trừ tiền điều chỉnh'},'credit')+number('Số tiền (VNĐ)','amount','',1)+reasonField+'<div id="after" class="hint"></div>'+checkField('Tôi đã kiểm tra khách hàng và số tiền.','confirm',false,true),'Xác nhận giao dịch',v=>({action,id,balance:u.balance,amount:+v.amount,kind:v.kind,reason:v.reason}));
    form.oninput=()=>{const delta=+form.elements.amount.value*(form.elements.kind.value==='debit'?-1:1);$('after').textContent='Số dư sau giao dịch '+money(u.balance+delta);form.querySelector('[type=submit]').disabled=u.balance+delta<0};form.oninput();return;
+ }
+ case 'dvsRefresh':{
+   if(!o||busy)return;
+   const current=session,form=dialog.querySelector('form'),btn=form.querySelector('[data-act=dvsRefresh]');
+   btn.disabled=true;
+   try{
+     const res=await adminDvs('dvsStatus',{orderId:o.id});
+     if(current!==session)return;
+     if(form.isConnected)dialog.close();
+     await loadView(true);
+     if(session===current)toast('DVSMM · '+res.status);
+   }finally{btn.disabled=false}
+   return;
  }
  case 'order':return orderDialog(o);
  case 'refund':case 'complete':case 'cost':{
@@ -1323,7 +1344,8 @@ function panelRows(doc){
    const override=panelOf(doc).price4?.[s.id];
    const price4=isPrice(override)?override:s.price4;
    const sale=panelOf(doc).sales?.[s.id];
-   return {...s,...machineText(doc,s),price4,price:price4/10000,active:!isPaused(doc,s),accept:sale?.enabled===true,version:sale?.version||''};
+   return {...s,...machineText(doc,s),price4,price:price4/10000,active:!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
+     providerId:sale?.providerId||0,currency:sale?.currency||'',rateUnit:sale?.rateUnit||0,fx:sale?.fx||0,version:sale?.version||''};
  });
  return rows;
 }
@@ -1353,20 +1375,89 @@ function adminStatusChange(e){
  run(request,crypto.randomUUID()).catch(err=>toast(safeError(err),true)).finally(()=>{sel.disabled=false});
 }
 main.addEventListener('change',adminStatusChange);
-const orderCheck=s=>checkField('Nhận đơn trên web qua Apps Script','accept',!!s.accept)+
-   '<small>Khi bật, hệ thống trừ tiền ví và chuyển đơn cho quản trị viên xử lý. Khi tắt, khách liên hệ qua Zalo hoặc Telegram.</small>';
-async function verifyShopServer(){
+async function adminDvs(action,params){
+ const s=session;ensure(s);
+ let payload;
  try{
+   const token=await auth.currentUser.getIdToken();
+   ensure(s);
    const reply=await fetch(accountEndpoint+'?spOrder=1',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
-     headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'shopReady'}),signal:AbortSignal.timeout(20000)});
-   const payload=await reply.json();
-   if(reply.ok&&payload.shop===1&&payload.project===firebaseConfig.projectId&&payload.ok===true)return;
- }catch{}
- fail('Chưa kết nối được bộ nhận đơn. Kiểm tra DonHang.gs trong SocialPro Tài Khoản hoặc bỏ chọn Nhận đơn trên web.');
+     headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...params,action,token}),signal:AbortSignal.timeout(45000)});
+   payload=await reply.json();
+   if(!reply.ok||payload.app!=='socialpro-accounts-spark-v1'||payload.shop!==2||payload.project!==firebaseConfig.projectId)throw Error();
+ }catch{fail('Kiểm tra kết nối mạng và phiên bản triển khai DonHang.gs trong SocialPro Tài Khoản.')}
+ ensure(s);
+ if(!payload.ok)fail(({denied:'Cần đăng nhập bằng quản trị viên.',key:'Chưa có DVSMM_API_KEY trong Thuộc tính của tập lệnh.',
+    closed:'Dịch vụ nguồn đang tạm dừng.',changed:'Đơn đã thay đổi, hãy tải lại.',notFound:'Không tìm thấy mã này trong danh sách dịch vụ DVSMM.',
+    unsupported:'Chỉ hỗ trợ Default và Custom Comments có giá, loại tiền và giới hạn hợp lệ.',
+    provider:'Kiểm tra quyền API, khóa và định dạng dữ liệu DVSMM.'})[payload.code]||'Chưa xác minh được DVSMM. Hãy chạy kiemTraDVSMM trong Apps Script.');
+ return payload;
+}
+const orderCheck=s=>'<div class="dvs-box">'+checkField('Tự động gửi sang DVSMM','accept',!!s.accept)+
+ '<div class="dvs-config" hidden><small>Mã tại DVSMM có thể khác mã máy chủ của cửa hàng. Lấy mã từ danh mục DVSMM.</small>'+
+ pair(number('Mã dịch vụ DVSMM','providerId',s.providerId||s.id,1,999999999),'<button type="button" class="dvs-test">Kiểm tra DVSMM</button>')+
+ '<div class="dvs-result" role="status"></div><div class="dvs-pricing" hidden>'+
+ pair('<label>Giá nguồn áp dụng cho<select name="rateUnit" required>'+opt('','Chọn đơn vị','')+opt('1','1 lượt','')+opt('1000','1.000 lượt','')+'</select></label>',
+ number('Tỷ giá sang VNĐ','fx','',0.000001,1e9,0.000001))+
+ '<small class="dvs-cost"></small>'+checkField('Tôi đã đối chiếu đúng dịch vụ, đơn vị giá và tỷ giá. Cho phép gửi đơn thật.','confirmed',false,true)+
+ '</div></div></div>';
+function bindDvs(form,previous){
+ form.addEventListener("input",()=>{form.querySelector(".error").textContent=""});
+ const f=form.elements,config=form.querySelector('.dvs-config'),test=form.querySelector('.dvs-test'),
+   result=form.querySelector('.dvs-result'),price=form.querySelector('.dvs-pricing'),cost=form.querySelector('.dvs-cost');
+ let version=0;
+ function reset(){
+   version++;form._source=null;config.hidden=!f.accept.checked;
+   price.hidden=true;test.disabled=false;f.confirmed.checked=false;
+   for(const el of config.querySelectorAll('input,select'))el.disabled=config.hidden||price.contains(el);
+   result.textContent='Kiểm tra để xem giá và giới hạn trước khi bật bán. Thao tác này không đặt đơn.';
+ }
+ function totals(){
+   const source=form._source;if(!source)return;
+   f.confirmed.checked=false;
+   const base=source.rate*Number(f.fx.value)/Number(f.rateUnit.value);
+   cost.textContent=base>0&&Number.isFinite(base)?'Giá vốn ước tính '+base.toLocaleString('vi-VN',{maximumFractionDigits:8})+' đ/lượt. '+
+     (Number(f.rate.value)+1e-10<base?'Giá bán đang thấp hơn giá vốn.':'Giá bán '+f.rate.value+' đ/lượt.'):'Đối chiếu đơn vị giá với tài liệu DVSMM. Nhập số đồng cho 1 '+source.currency+'.';
+ }
+ f.accept.onchange=f.providerId.oninput=reset;
+ f.fx.oninput=f.rateUnit.onchange=f.rate.oninput=totals;
+ test.onclick=async()=>{
+   reset();
+   if(!f.providerId.reportValidity())return;
+   const n=version,id=Number(f.providerId.value);
+   test.disabled=true;result.textContent='Đang kiểm tra…';
+   try{
+     const {service:t}=await adminDvs('dvsInspect',{id});
+     if(!form.isConnected||version!==n)return;
+     if(!t||t.id!==id)fail('Không khớp mã nguồn.');
+     form._source=t;
+     result.textContent='#'+id+' · '+[t.platform,t.name].filter(Boolean).join(' · ')+'\n'+t.type+' · '+num(t.min)+' – '+num(t.max)+' lượt\nGiá nguồn '+t.rate+' '+t.currency;
+     price.hidden=false;
+     for(const el of price.querySelectorAll('input,select'))el.disabled=false;
+     const same=previous.providerId===id&&previous.currency===t.currency;
+     f.rateUnit.value=same?String(previous.rateUnit):'';
+     f.fx.readOnly=t.currency==='VND';f.fx.value=f.fx.readOnly?'1':same?previous.fx:'';
+     totals();
+   }catch(err){if(n===version)result.textContent=safeError(err)}
+   finally{if(n===version)test.disabled=false}
+ };
+ reset();
+}
+function mapping(form,v,s){
+ if(!v.accept)return null;
+ const t=form._source,rateUnit=Number(v.rateUnit),fx=Number(v.fx);
+ if(!t||t.id!==+v.providerId)fail('Bấm Kiểm tra DVSMM và đối chiếu dịch vụ trước khi lưu.');
+ if(!v.confirmed||![1,1000].includes(rateUnit)||!(fx>0)||!Number.isFinite(fx)||(t.currency==='VND'&&fx!==1))fail('Kiểm tra lại đơn vị giá và tỷ giá.');
+ if(t.type!==(s.comments?'Custom Comments':'Default'))fail('Kiểu dịch vụ chưa khớp với yêu cầu bình luận.');
+ const min=Math.max(t.min,s.min),max=Math.min(t.max,s.max);
+ if(min>max)fail('Khoảng số lượng của hai dịch vụ không trùng nhau.');
+ if(+v.rate+1e-10<t.rate*fx/rateUnit)fail('Giá bán thấp hơn giá vốn. Kiểm tra giá mỗi lượt và đơn vị giá nguồn.');
+ return {provider:'dvsmm',providerId:t.id,remoteName:t.name,remotePlatform:t.platform,currency:t.currency,rateUnit,fx,min,max};
 }
 function configureSales(panel,s,r){
  const key=String(s.id);
- (panel.sales??={})[key]=r.accept?{enabled:true,version:crypto.randomUUID(),price4:s.price4,min:s.min,max:s.max,
+ if(r.accept&&!r.mapping)fail('Chưa liên kết với DVSMM.');
+ (panel.sales??={})[key]=r.accept?{...r.mapping,enabled:true,version:crypto.randomUUID(),price4:s.price4,
    comments:!!s.comments,title:s.platform+' · '+s.category+' · '+s.name}:{enabled:false,version:crypto.randomUUID()};
 }
 function newService(previous){
@@ -1386,8 +1477,9 @@ function newService(previous){
      price4:Math.round(Number(v.rate)*10000),min:+v.min,max:+v.max,notice:textField(v.notice,250,true),comments:!!v.comments};
    if(!shopPlatforms.includes(item.platform)||!isPrice(item.id)||!isPrice(item.min)||!isPrice(item.max)||item.min>item.max||
      !isPrice(item.price4)||!Number.isSafeInteger(item.price4*item.max))fail('Kiểm tra mã, giá và số lượng tối thiểu, tối đa.');
-   return {action:previous?'catalogEdit':'catalogAdd',item,previous,on:v.state==='on',accept:!!v.accept,reason:'Cập nhật dịch vụ tương tác'};
+   return {action:previous?'catalogEdit':'catalogAdd',item,previous,on:v.state==='on',accept:!!v.accept,mapping:mapping(form,v,item),reason:'Cập nhật dịch vụ tương tác'};
  });
+ bindDvs(form,value);
  if(previous)form.elements.server.readOnly=true;
  const suggest=()=>{
    const names=new Set([...rows,...emptyGroups].filter(t=>t.platform===form.elements.platform.value).map(t=>t.category));
@@ -1447,14 +1539,15 @@ function editMachine(r){
    lineField('Tên dịch vụ','name',r.name,200)+noteField('Mô tả dịch vụ','notice',r.notice,250)+
    pair(number('Giá mỗi lượt (đ)','rate',r.price,0.0001,1e9,0.0001),choice('Trạng thái','state',serviceOpts,r.active?'on':'off'))+
    orderCheck(r);
- return popup('Sửa dịch vụ',fields,'Lưu thay đổi',v=>({
+ const form=popup('Sửa dịch vụ',fields,'Lưu thay đổi',v=>({
     action:'machineEdit',id:r.id,original:r,name:textField(v.name,200),notice:textField(v.notice,250,true),
-    price4:amount(Math.round(+v.rate*10000),1),on:v.state==='on',accept:!!v.accept,reason:'Cập nhật thông tin dịch vụ'
+    price4:amount(Math.round(+v.rate*10000),1),on:v.state==='on',accept:!!v.accept,mapping:mapping(form,v,r),reason:'Cập nhật thông tin dịch vụ'
  }));
+ bindDvs(form,r);return form;
 }
 const productSummary=p=>[p.name,p.desc].filter(Boolean).join(' · ');
 const packageSummary=p=>[productSummary(p),money(p.price),stockOpts[p.inStock?'on':'off']].join(' · ');
-const machineSummary=s=>[s.name,s.notice,unit(s.price4/10000),serviceOpts[s.active?'on':'off'],s.accept?'Nhận đơn web':'Liên hệ'].filter(Boolean).join(' · ');
+const machineSummary=s=>[s.name,s.notice,unit(s.price4/10000),serviceOpts[s.active?'on':'off'],s.accept?'DVSMM #'+(s.mapping?.providerId||s.providerId):'Chưa liên kết'].filter(Boolean).join(' · ');
 function duplicatePackage(p,pack,j=-1){
  if(p?.packages.some(k=>k.index!==j&&plain(k.name)===plain(pack.name)&&plain(k.desc??'')===plain(pack.desc)))
    fail('Tên và mô tả gói đã có trong sản phẩm này.');
@@ -1532,7 +1625,7 @@ async function saveCatalog(tx,ref,record,r){
    (panel.items??={})[a.id]=a;
    (panel.paused??={})[a.id]=!r.on;
    configureSales(panel,a,r);
-   record(a.platform+' · #'+a.id,exists?.name||'—',a.name+' · '+unit(a.price4/10000)+(r.accept?' · Nhận đơn web':' · Liên hệ'));
+   record(a.platform+' · #'+a.id,exists?.name||'—',a.name+' · '+unit(a.price4/10000)+(r.accept?' · DVSMM #'+r.mapping.providerId:' · Chưa liên kết'));
  }
  tx.set(key,{platforms:{spPanel:panel}},{merge:true});
 }
