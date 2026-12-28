@@ -197,7 +197,176 @@ nav h3{margin-top:15px}nav .menu{padding-block:10px}
 #dialog label:has(input[readonly]) input{background:var(--pale)}
 #dialog label input,#dialog label textarea{min-width:0}
 @media(max-width:760px){#main .filters #group{max-width:100%}.heading .controls .primary{min-height:42px}}
-</style></head><body><svg style="display:none" aria-hidden="true"><symbol id="ad-layout-dashboard" viewBox="0 0 24 24">
+</style><style>
+#dialog:has(.gia-form){width:min(1020px,96vw);max-height:96dvh}
+#dialog .gia-form{gap:11px;padding:15px 20px 19px}
+.gia-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;font-size:14px}
+.gia-top span{font-size:12px;color:var(--blue);font-weight:650}
+.gia-grid,.gia-filters{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gia-filters{grid-template-columns:minmax(0,1fr) 18% 18% auto auto;gap:7px}
+#dialog .gia-form input:not([type=checkbox]),#dialog .gia-form select{min-width:0;width:100%;max-width:100%;padding:8px 10px;font-size:13px;height:39px}
+.gia-filters button{font-size:12px;white-space:nowrap}
+.gia-summary{font-weight:650;font-size:13px;line-height:1.5;color:var(--blue)}
+.gia-table{border:1px solid var(--line,#dce4f3);border-radius:12px;overflow:hidden}
+.gia-rows{max-height:clamp(200px,38vh,480px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.gia-head,.gia-row{display:grid;grid-template-columns:21px 1fr 21% 13% 15%;align-items:center;gap:10px;padding:12px 14px;font-size:13px;line-height:1.42;overflow-wrap:anywhere}
+.gia-head{background:var(--pale);padding-block:10px;font-size:12px;font-weight:650}
+.gia-row+.gia-row{border-top:1px solid var(--line,#dce4f3)}
+.gia-row:has(:focus-visible){background:var(--pale)}
+#dialog .gia-row small{display:block;margin-top:3px;font-size:12px;line-height:1.35}
+#dialog .gia-row input[type=checkbox]{margin:0;width:17px;height:17px;accent-color:#245cf1;cursor:pointer}
+#dialog .gia-row select{font-size:12px;height:32px;padding:4px 6px}
+.gia-desc details{margin:4px 0 0;font-size:12px;line-height:1.55}
+.gia-desc summary{color:var(--blue);cursor:pointer}
+.gia-desc,.gia-net{min-width:0}
+.gia-head span:nth-last-child(-n+2),.gia-end,.gia-val{text-align:right;font-variant-numeric:tabular-nums}
+#dialog .gia-end b{color:var(--blue);font-size:14px}
+#dialog .gia-end .gia-good{color:#07805c}
+#dialog .gia-end .gia-warn{color:#ae5410}
+.night #dialog .gia-end .gia-good{color:#5fe3b5}
+.night #dialog .gia-end .gia-warn{color:#ffbc78}
+#dialog .gia-form .gia-info{line-height:1.45;font-size:12px}
+#dialog .gia-form .error:empty{display:none}
+#dialog .gia-form .check{line-height:1.5}
+.gia-loading{padding:24px 0;text-align:center}
+@media(max-width:740px){
+ #dialog .gia-form{gap:10px;padding:12px 13px 16px}
+ .gia-grid,.gia-filters{grid-template-columns:1fr 1fr;gap:7px}
+ .gia-filters input{grid-column:span 2}
+ .gia-grid>label{font-size:12px;min-width:0}
+ .gia-grid>label:last-child{grid-column:span 2}
+ .gia-filters button{min-height:34px;padding:6px 8px}
+ .gia-head{display:none}
+ .gia-row{grid-template-columns:20px minmax(0,1fr) 32%;padding:12px 8px;gap:7px 8px}
+ .gia-rows{max-height:40dvh;scrollbar-gutter:auto}
+ .gia-desc{grid-column:2/4;grid-row:1}
+ .gia-net{grid-column:2;grid-row:2}
+ .gia-val{grid-column:3;grid-row:2}
+ .gia-end{grid-column:2/4;grid-row:3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .gia-end:before{content:'Giá bán';font-size:12px}
+ .gia-end small{margin-left:auto}
+ #dialog .gia-form .controls{position:sticky;bottom:0;background:var(--bg,#fff);padding:8px 0;z-index:2}
+}
+</style><style>
+/* Matching shapes and motion in the member panel and admin preview. */
+#panel i.fb-emblem, i.fb-emblem{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;flex:none;background:none;border-radius:0;overflow:visible}
+#panel i.fb-emblem>svg,i.fb-emblem>svg{width:100%;height:100%;display:block;stroke:none;fill:none;overflow:visible}
+#panel #sp-nav [aria-current=page] i.fb-emblem,nav .menu.active i.fb-emblem{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+#panel #sp-nav [aria-current=page] .fb-verified path:first-child,nav .active .fb-verified path:first-child{fill:#fff}
+#panel #sp-nav [aria-current=page] .fb-verified path:last-child,nav .active .fb-verified path:last-child{stroke:#1673ed}
+#panel #sp-nav [aria-current=page] .fb-unlock path:first-child,nav .active .fb-unlock path:first-child{stroke:#fff}
+#panel #sp-nav [aria-current=page] .fb-unlock rect,nav .active .fb-unlock rect{fill:white}
+#panel #sp-nav [aria-current=page] .fb-unlock circle,nav .active .fb-unlock circle{fill:#1673ed}
+#panel #sp-nav [aria-current=page] .fb-unlock path:last-of-type,nav .active .fb-unlock path:last-of-type{stroke:#1673ed}
+.fb-offer{--edge:var(--border,var(--line));--dim:var(--text2,var(--sub));--action:var(--accent,var(--blue));display:grid;grid-template-columns:36% minmax(0,1fr);background:var(--bg,white);border-radius:20px;overflow:hidden;border:1px solid var(--edge);box-shadow:0 6px 24px #18499709}
+.night .fb-offer{background:#111e32}
+.fb-art{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;min-height:240px;background:radial-gradient(circle at 50% 50%,#8fc2ff45 0 34%,transparent 34.3% 43%,#ffffff88 43.3% 43.5%,transparent 43.8% 55%,#ffffff55 55.3% 55.5%,transparent 55.8%),linear-gradient(145deg,#e3f2ff,#adccff)}
+.dark .fb-art,.night .fb-art{background:radial-gradient(circle,#609eff49 0 34%,transparent 34.3% 43%,#cee6ff30 43.3% 43.5%,transparent 43.8% 55%,#cee6ff1c 55.3% 55.5%,transparent 55.8%),linear-gradient(135deg,#142f56,#1d4788)}
+.fb-art:before,.fb-art:after{content:"";position:absolute;top:16%;right:19%;width:20px;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.fb-art:after{top:73%;left:19%;width:13px}
+.fb-id{position:relative;width:min(66%,210px);transform:rotate(-9deg);filter:drop-shadow(0 13px 13px #1a5dbe29)}
+#panel .fb-art .fb-id svg.fb-drawing,.fb-id .fb-drawing{display:block;width:100%;height:auto;stroke:none}
+#panel .fb-id i.fb-emblem,.fb-id i.fb-emblem{position:absolute;right:-7%;bottom:-12%;width:41%;height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 5px #0d4f9f4a);rotate:9deg}
+.fb-id .fb-unlock{background:#fff!important;border-radius:50%!important;padding:5%}
+.fb-info{display:flex;flex-direction:column;align-self:center;min-width:0;padding:clamp(22px,3.4vw,40px);gap:13px;overflow-wrap:anywhere}
+.fb-line,.fb-price,.fb-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb-brand{font-size:14px;font-weight:660;color:var(--action)}
+.fb-paused{color:#a54e00;background:#ffeed9;border-radius:7px;padding:4px 8px;font-weight:600;font-size:12px}
+.fb-info h2{font-size:clamp(20px,2vw,25px);font-weight:700;line-height:1.33;letter-spacing:-.6px;margin:0}
+.fb-description,.fb-hold{color:var(--dim);line-height:1.65;white-space:pre-line;font-size:14px;margin:0}
+.fb-price{border-top:1px solid var(--edge);padding:18px 0 3px;margin-top:9px;justify-content:space-between;font-size:14px;color:var(--dim)}
+.fb-price b{font-size:21px;letter-spacing:-.45px;color:var(--action);line-height:1.3}
+.fb-actions a{display:flex;flex:1 1 auto;border-radius:10px;font-size:14px;min-height:44px;text-decoration:none;justify-content:center;align-items:center;gap:8px;font-weight:600;padding:10px 12px;background:var(--pale);color:var(--action)}
+.fb-actions a:first-child{background:#2262ec;color:#fff}
+.fb-actions a:hover{filter:brightness(.94)}
+@media(prefers-reduced-motion:no-preference){.fb-id .fb-emblem,nav .fb-emblem{animation:shop-glint 3.4s ease-in-out infinite}}
+@media(max-width:820px){
+ .fb-offer{grid-template-columns:minmax(0,1fr);border-radius:16px}
+ .fb-art{height:170px;min-height:0}
+ .fb-id{width:151px}
+ .fb-info{padding:21px;gap:11px}
+ .fb-price{padding-top:15px}
+}
+@media(max-width:520px){.fb-actions a{flex-basis:100%}}
+
+nav .menu.fb-admin-link{gap:9px;font-size:13px;padding-inline:11px;letter-spacing:-.25px}
+nav .menu i.fb-emblem{width:19px;height:19px}
+.fb-admin{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:26px;max-width:1110px;align-items:start}
+#fb-editor{display:grid;padding:23px;gap:18px;margin:0;width:100%}
+#fb-editor label{gap:8px;min-width:0}
+#fb-editor input,#fb-editor textarea,#fb-editor select{min-width:0;font-size:14px;font-weight:400;padding:10px 12px}
+#fb-editor textarea{resize:vertical;min-height:106px}
+#fb-editor small{margin-top:-8px;line-height:1.6}
+#fb-editor .error:empty{display:none}
+#fb-editor .error{color:#d94852}
+#fb-editor .controls{border-top:1px solid var(--line);padding-top:18px;justify-content:flex-end}
+.fb-preview{display:grid;gap:14px;min-width:0}
+.fb-preview .fb-offer{grid-template-columns:minmax(0,1fr);border-radius:15px}
+.fb-preview .fb-art{height:170px;min-height:0}
+.fb-preview .fb-id{width:146px}
+.fb-preview .fb-info{padding:22px;gap:10px}
+.fb-preview .fb-info h2{font-size:21px}
+.fb-preview small{font-size:13px;line-height:1.6}
+@media(max-width:1180px){nav .menu.fb-admin-link{padding-inline:8px;gap:7px;font-size:12.5px}}
+@media(max-width:820px){.fb-admin{grid-template-columns:minmax(0,1fr);gap:22px}#fb-editor{padding:17px;gap:16px}#fb-editor input,#fb-editor textarea,#fb-editor select{font-size:16px}}
+@media(max-width:430px){#fb-editor .pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){@keyframes shop-glint{0%,58%,100%{transform:scale(1);opacity:1}70%{transform:scale(.9);opacity:.68}81%{transform:translateY(-1px) scale(1.09);opacity:1;filter:brightness(1.15)}}}
+</style><style id="sp-logo-motion">
+/* Social Pro · asset shared by the login page, navigation and compact menu. */
+.sp-wordmark{
+  --art:url("social-pro-universal.png");
+  --size:100% auto;
+  --pos:center;
+  --halo:rgb(23 137 255 / 38%);
+  --peak:1.02;
+  --shine:.42;
+  display:block;
+  position:relative;
+  width:100%;
+  aspect-ratio:4.7;
+  background:var(--art) var(--pos) / var(--size) no-repeat;
+  pointer-events:none;
+}
+.dark .sp-wordmark,.night .sp-wordmark{--halo:rgb(10 168 255 / 65%);--peak:1.11;--shine:.92}
+.logo:focus-visible{outline:2px solid #438aff;outline-offset:4px;border-radius:6px}
+@media(prefers-reduced-motion:no-preference){
+  .sp-wordmark{animation:sp-logo-breathe 4.6s ease-in-out infinite}
+  .logo:is(:hover,:focus-visible) .sp-wordmark{--halo:rgb(27 178 255 / 80%)}
+  @supports (mask-image:linear-gradient(white,white)) or (-webkit-mask-image:linear-gradient(white,white)){
+    .sp-wordmark::after{
+      content:"";position:absolute;inset:0;
+      opacity:var(--shine);
+      -webkit-mask:var(--art) var(--pos) / var(--size) no-repeat;
+      mask:var(--art) var(--pos) / var(--size) no-repeat;
+      background:linear-gradient(112deg,transparent 42%,#79ffff52 47%,#ffffffbf 50%,#b3f6ff6b 53%,transparent 58%) 110% 50% / 260% 100% no-repeat;
+      animation:sp-logo-sweep 4.6s ease-in-out infinite;
+    }
+  }
+  @keyframes sp-logo-breathe{
+    0%,73%,100%{filter:brightness(1) drop-shadow(0 0 1px rgb(41 126 255 / 10%))}
+    36%{filter:brightness(var(--peak)) drop-shadow(0 0 5px var(--halo))}
+  }
+  @keyframes sp-logo-sweep{
+    0%,12%{background-position:110% 50%}
+    56%,100%{background-position:-10% 50%}
+  }
+}
+@media(forced-colors:active){.sp-wordmark{forced-color-adjust:none;background-color:white;animation:none}.sp-wordmark::after{display:none}}
+#gate .logo{width:min(226px,100%);min-height:46px}
+#admin-sidebar .logoarea .logo{width:min(184px,calc(100% - 16px));min-height:41px}
+#top-logo{width:154px;min-height:40px;flex-shrink:0}
+@media(max-width:1180px){#admin-sidebar .logoarea .logo{width:168px}}
+@media(min-width:1001px){
+ .mini-rail #admin-sidebar .logoarea .logo{width:44px}
+ .mini-rail #admin-sidebar .sp-wordmark{--size:462% auto;--pos:left center;aspect-ratio:1}
+}
+@media(max-width:1000px){
+  #admin-sidebar .logoarea .logo{width:min(176px,calc(100% - 52px))}
+  #top-logo{width:38px}
+  #top-logo .sp-wordmark{--size:462% auto;--pos:left center;aspect-ratio:1}
+}
+</style>
+</head><body><svg style="display:none" aria-hidden="true"><symbol id="ad-layout-dashboard" viewBox="0 0 24 24">
   <rect width="7" height="9" x="3" y="3" rx="1" />
   <rect width="7" height="5" x="14" y="3" rx="1" />
   <rect width="7" height="9" x="14" y="12" rx="1" />
@@ -338,19 +507,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
-<div id="gate"><div class="authcard"><a class="logo" href="#home" aria-label="SocialPro · Tổng quan quản trị" title="Tổng quan quản trị">
-      <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
-        <defs>
-          <linearGradient id="gate-blue" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#04ceff"/><stop offset=".54" stop-color="#1670ff"/><stop offset="1" stop-color="#2739db"/></linearGradient>
-          <linearGradient id="gate-glow" x1="0" y1=".65" x2="1" y2=".2"><stop stop-color="#0048eb"/><stop offset=".64" stop-color="#00caff"/><stop offset="1" stop-color="#6df7ff"/></linearGradient>
-        </defs>
-        <path fill="url(#gate-blue)" d="M15 7C21 2 36 2 41 7s7 22 2 31c-5 8-15 10-25 9C9 46 6 39 6 30S9 12 15 7Z"/>
-        <path fill="#fff" d="m31 8-19 21h12l-3 14 18-22H28z"/>
-        <path fill="url(#gate-glow)" d="M9 25C-2 40 11 36 28 28c12-6 25-15 14-15 15-3 10 7-8 18C14 44-10 47 9 25Z"/>
-        <path fill="#51dcff" d="m45 1 1.7 5.1L52 8l-5.3 1.5L45 15l-1.7-5.5L38 8l5.3-1.9Z"/>
-      </svg>
-      <span>Social<b>Pro</b><small>.vn</small></span>
-    </a><h1 id="entry-title">Quản trị hệ thống</h1>
+<div id="gate"><div class="authcard"><a class="logo" href="#home" aria-label="Social Pro · Tổng quan quản trị" title="Tổng quan quản trị"><i class="sp-wordmark" aria-hidden="true"></i></a><h1 id="entry-title">Quản trị hệ thống</h1>
 <p id="authmsg" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
 <form id="admin-signin" hidden method="post" aria-labelledby="entry-title">
   <label for="admin-name">Tên tài khoản</label>
@@ -376,33 +533,9 @@ SOFTWARE.
 <a href="index.html" class="client-link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ad-globe"/></svg>Trang khách hàng</a></div></div>
 <div id="app" hidden>
 <div id="shade" hidden></div>
-<aside id="admin-sidebar" aria-label="Điều hướng quản trị"><div class="logoarea"><a class="logo" href="#home" aria-label="SocialPro · Tổng quan quản trị" title="Tổng quan quản trị">
-      <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
-        <defs>
-          <linearGradient id="brand-blue" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#04ceff"/><stop offset=".54" stop-color="#1670ff"/><stop offset="1" stop-color="#2739db"/></linearGradient>
-          <linearGradient id="brand-glow" x1="0" y1=".65" x2="1" y2=".2"><stop stop-color="#0048eb"/><stop offset=".64" stop-color="#00caff"/><stop offset="1" stop-color="#6df7ff"/></linearGradient>
-        </defs>
-        <path fill="url(#brand-blue)" d="M15 7C21 2 36 2 41 7s7 22 2 31c-5 8-15 10-25 9C9 46 6 39 6 30S9 12 15 7Z"/>
-        <path fill="#fff" d="m31 8-19 21h12l-3 14 18-22H28z"/>
-        <path fill="url(#brand-glow)" d="M9 25C-2 40 11 36 28 28c12-6 25-15 14-15 15-3 10 7-8 18C14 44-10 47 9 25Z"/>
-        <path fill="#51dcff" d="m45 1 1.7 5.1L52 8l-5.3 1.5L45 15l-1.7-5.5L38 8l5.3-1.9Z"/>
-      </svg>
-      <span>Social<b>Pro</b><small>.vn</small></span>
-    </a></div><nav></nav><div class="railfoot"><button id="pin-rail" class="menu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-left"/></svg>Thu gọn menu</button><div id="provider"></div><a class="menu" title="Trang khách hàng" aria-label="Trang khách hàng" href="index.html"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-globe"/></svg> Trang khách hàng <svg class="ico" viewBox="0 0 24 24"><use href="#ad-arrow-up-right"/></svg></a></div></aside>
+<aside id="admin-sidebar" aria-label="Điều hướng quản trị"><div class="logoarea"><a class="logo" href="#home" aria-label="Social Pro · Tổng quan quản trị" title="Tổng quan quản trị"><i class="sp-wordmark" aria-hidden="true"></i></a></div><nav></nav><div class="railfoot"><button id="pin-rail" class="menu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-left"/></svg>Thu gọn menu</button><div id="provider"></div><a class="menu" title="Trang khách hàng" aria-label="Trang khách hàng" href="index.html"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-globe"/></svg> Trang khách hàng <svg class="ico" viewBox="0 0 24 24"><use href="#ad-arrow-up-right"/></svg></a></div></aside>
 <div class="workspace">
-<header><button class="plain" type="button" id="menu" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Ẩn thanh bên"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-menu"/></svg></button><a class="logo" id="top-logo" href="#home" aria-label="SocialPro · Tổng quan quản trị" title="Tổng quan quản trị">
-      <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
-        <defs>
-          <linearGradient id="top-brand-blue" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#04ceff"/><stop offset=".54" stop-color="#1670ff"/><stop offset="1" stop-color="#2739db"/></linearGradient>
-          <linearGradient id="top-brand-glow" x1="0" y1=".65" x2="1" y2=".2"><stop stop-color="#0048eb"/><stop offset=".64" stop-color="#00caff"/><stop offset="1" stop-color="#6df7ff"/></linearGradient>
-        </defs>
-        <path fill="url(#top-brand-blue)" d="M15 7C21 2 36 2 41 7s7 22 2 31c-5 8-15 10-25 9C9 46 6 39 6 30S9 12 15 7Z"/>
-        <path fill="#fff" d="m31 8-19 21h12l-3 14 18-22H28z"/>
-        <path fill="url(#top-brand-glow)" d="M9 25C-2 40 11 36 28 28c12-6 25-15 14-15 15-3 10 7-8 18C14 44-10 47 9 25Z"/>
-        <path fill="#51dcff" d="m45 1 1.7 5.1L52 8l-5.3 1.5L45 15l-1.7-5.5L38 8l5.3-1.9Z"/>
-      </svg>
-      <span>Social<b>Pro</b><small>.vn</small></span>
-    </a><div class="crumb">Quản trị <svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-right"/></svg> <strong id="current"></strong></div><div class="spacer"></div><span class="pill" id="mode"></span><button class="plain" id="night" aria-label="Giao diện"></button><button class="plain" id="alerts" title="Thông báo" aria-label="Thông báo đơn hàng"></button><button id="refresh" class="plain" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-refresh-cw"/></svg></button><div class="profile"><span class="avatar">A</span><div><strong id="identity">Admin</strong><small>Quản trị viên</small></div></div><button id="logout" class="plain" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-log-out"/></svg></button></header>
+<header><button class="plain" type="button" id="menu" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Ẩn thanh bên"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-menu"/></svg></button><a class="logo" id="top-logo" href="#home" aria-label="Social Pro · Tổng quan quản trị" title="Tổng quan quản trị"><i class="sp-wordmark" aria-hidden="true"></i></a><div class="crumb">Quản trị <svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-right"/></svg> <strong id="current"></strong></div><div class="spacer"></div><span class="pill" id="mode"></span><button class="plain" id="night" aria-label="Giao diện"></button><button class="plain" id="alerts" title="Thông báo" aria-label="Thông báo đơn hàng"></button><button id="refresh" class="plain" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-refresh-cw"/></svg></button><div class="profile"><span class="avatar">A</span><div><strong id="identity">Admin</strong><small>Quản trị viên</small></div></div><button id="logout" class="plain" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-log-out"/></svg></button></header>
 <main id="main"></main></div></div>
 <dialog id="dialog"></dialog><div role="status" id="toast" hidden></div>
 <script type="module">
@@ -734,16 +867,124 @@ const badge=(t,c='')=>el('pill '+c,esc(t));
 const button=(name,label,id='',cls='')=>`<button type="button" class="${cls}" data-act="${name}" data-id="${esc(id)}">${label}</button>`;
 const opt=(v,t,selected)=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(t)}</option>`;
 const searchText='Tìm theo tên, email hoặc UID';
-const menus={home:['Tổng quan','layout-dashboard'],orders:['Đơn hàng','shopping-bag'],users:['Khách hàng','users'],wallet:['Giao dịch ví','wallet'],services:['Dịch vụ tương tác','layers'],premium:['Gói Premium','crown'],reports:['Doanh thu','chart-no-axes-combined'],logs:['Nhật ký quản trị','history']};
+// Facebook owner support is a contact service, separate from the interaction order flow.
+const fbOffers={
+ 'tich-xanh-facebook':{
+   label:'Lên tích xanh Facebook',en:'Facebook verification',
+   name:'Lên tích xanh Facebook chính chủ',
+   description:'Dự kiến hoàn tất trong 1–2 ngày, tùy kết quả xét duyệt của Facebook.'
+ },
+ 'mo-khoa-facebook':{
+   label:'Mở khóa Facebook',en:'Facebook account recovery',
+   name:'Mở khóa Facebook',
+   description:'Hỗ trợ chủ tài khoản tìm hiểu lý do bị khóa và gửi yêu cầu khôi phục tài khoản qua Facebook.'
+ }
+};
+function fbOffer(doc,key){
+ const fallback=fbOffers[key],saved=panelOf(doc).facebookSupport?.[key];
+ const clean=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+ return {
+   name:clean(saved?.name,120)||fallback.name,
+   description:typeof saved?.description==='string'?clean(saved.description,800):fallback.description,
+   price:Number.isSafeInteger(saved?.price)&&saved.price>0?saved.price:0,
+   active:saved?.active!==false
+ };
+}
+function fbMark(key){
+ const verified=key==='tich-xanh-facebook';
+ const mark=verified?
+  '<path fill="#1484ff" d="M15.1 1.7a3.1 3.1 0 0 1 3.8 0l1.7 1.4 2.2-.2a3.1 3.1 0 0 1 3.3 2l.8 2.1 2.1.8a3.1 3.1 0 0 1 2 3.3l-.2 2.2 1.4 1.8a3.1 3.1 0 0 1 0 3.8l-1.4 1.8.2 2.2a3.1 3.1 0 0 1-2 3.3l-2.1.8-.8 2.1a3.1 3.1 0 0 1-3.3 2l-2.2-.2-1.7 1.4a3.1 3.1 0 0 1-3.8 0l-1.8-1.4-2.2.2a3.1 3.1 0 0 1-3.3-2L7 27l-2.1-.8a3.1 3.1 0 0 1-2-3.3l.2-2.2-1.4-1.8a3.1 3.1 0 0 1 0-3.8l1.4-1.8-.2-2.2a3.1 3.1 0 0 1 2-3.3L7 7l.8-2.1a3.1 3.1 0 0 1 3.3-2l2.2.2Z"/><path d="m10.1 17.2 4.6 4.5 9.4-9.8" stroke="white" style="stroke-width:3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':
+  '<path d="M11 15V10a7.7 7.7 0 0 1 15.3-1" fill="none" stroke="#1484ff" stroke-linecap="round" style="stroke-width:3.7"/><rect x="5" y="13" width="24" height="18" rx="5" fill="#1972ed"/><path d="M17 21v4" stroke="white" stroke-linecap="round" style="stroke-width:3"/><circle fill="white" cx="17" cy="20" r="2.6"/>';
+ return `<i class="ico-logo fb-emblem ${verified?'fb-verified':'fb-unlock'}" aria-hidden="true"><svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">${mark}</svg></i>`;
+}
+function fbArtwork(key){
+ return `<div class="fb-art" aria-hidden="true"><div class="fb-id">
+ <svg class="fb-drawing" viewBox="0 0 208 136" fill="none">
+ <rect x="5" y="5" width="198" height="126" rx="18" fill="white" stroke="#ffffff" stroke-width="3"/>
+ <circle cx="51" cy="51" r="28" fill="#e1efff"/>
+ <circle cx="51" cy="44" r="10" fill="#619dff"/>
+ <path d="M32 69c6-19 32-19 38 0-9 12-29 12-38 0" fill="#619dff"/>
+ <rect x="92" y="34" width="77" height="10" rx="5" fill="#407de3"/>
+ <rect x="92" y="54" width="94" height="7" rx="3.5" fill="#bdd6ff"/>
+ <rect x="92" y="68" width="59" height="7" rx="3.5" fill="#d2e5ff"/>
+ <rect x="22" y="96" width="101" height="13" rx="6.5" fill="#e6effd"/>
+ </svg>${fbMark(key)}</div></div>`;
+}
+function fbCard(key,item,contact=''){
+ return `<article class="fb-offer">${fbArtwork(key)}
+    <div class="fb-info">
+      <div class="fb-line"><span class="fb-brand">Facebook</span>${item.active?'':'<span class="fb-paused">Bảo trì</span>'}</div>
+      <h2>${esc(item.name)}</h2>
+      ${item.description?'<p class="fb-description">'+esc(item.description)+'</p>':''}
+      <div class="fb-price"><span>Giá dịch vụ</span><b>${item.price?money(item.price):'Liên hệ'}</b></div>
+      ${!item.active?'<p class="fb-hold">Dịch vụ đang tạm ngừng nhận yêu cầu.</p>':contact?'<div class="fb-actions">'+contact+'</div>':''}
+    </div></article>`;
+}
+function fbEditPage(key,doc){
+ const item=fbOffer(doc,key);
+ main.innerHTML=title(fbOffers[key].label,'Chỉnh nội dung hiển thị trên trang khách hàng.')+
+  `<div class="fb-admin"><form class="box" id="fb-editor">
+    <h2>Thông tin dịch vụ</h2>
+    ${lineField('Tên dịch vụ','name',item.name,120)}
+    <label>Mô tả dịch vụ<textarea name="description" rows="5" maxlength="800">${esc(item.description)}</textarea></label>
+    <div class="pair"><label>Giá bán (VNĐ)<input name="price" type="number" inputmode="numeric" min="0" max="10000000000" step="1" placeholder="Liên hệ" value="${item.price||''}"></label>
+    ${choice('Trạng thái','state',serviceOpts,item.active?'on':'off')}</div>
+    <small>Để trống hoặc nhập 0 để hiển thị “Liên hệ”.</small>
+    <div role="alert" class="error"></div>
+    <div class="controls"><button type="reset">Hoàn tác</button><button type="submit" class="primary">Lưu thay đổi</button></div>
+  </form>
+  <section class="fb-preview"><h2>Xem trước</h2><div id="fb-result"></div>
+    <small>Khi dịch vụ hoạt động, khách có thể liên hệ qua Zalo hoặc Telegram. Dịch vụ này không tự trừ tiền trong ví.</small>
+  </section></div>`;
+ const form=$('fb-editor'),f=form.elements,err=form.querySelector('.error'),submit=form.querySelector('[type=submit]');
+ const values=()=>({name:f.namedItem('name').value.trim(),description:f.description.value.trim(),price:Number(f.price.value),active:f.state.value==='on'});
+ function preview(){
+   err.textContent='';
+   const draft=values();
+   if(!draft.name)draft.name='Tên dịch vụ';
+   if(!Number.isSafeInteger(draft.price)||draft.price<0)draft.price=0;
+   $('fb-result').innerHTML=fbCard(key,draft);
+ }
+ form.addEventListener('input',preview);
+ form.onreset=()=>queueMicrotask(()=>{if(form.isConnected)preview()});
+ preview();
+ form.onsubmit=async event=>{
+   event.preventDefault();
+   if(busy||roleView()||!session||view!==key)return;
+   const next=values();
+   submit.disabled=true;
+   try{
+     next.name=textField(next.name,120);
+     next.description=textField(next.description,800,true);
+     amount(next.price);
+     if(next.price>1e10)fail('Kiểm tra lại giá bán.');
+     if(JSON.stringify(item)===JSON.stringify(next))return toast('Thông tin đã được lưu trước đó.');
+     await run({action:'facebookEdit',id:key,previous:item,next,reason:'Cập nhật thông tin dịch vụ Facebook'},crypto.randomUUID());
+   }catch(e){err.textContent=safeError(e)}
+   finally{submit.disabled=false}
+ };
+}
+async function saveFacebook(tx,ref,record,request){
+ const {id,previous,next}=request;
+ if(!Object.hasOwn(fbOffers,id)||roleView())fail('Không có quyền chỉnh sửa dịch vụ này.');
+ const settings=ref('settings','servicesData');
+ const current=fbOffer((await tx.get(settings)).data()||{},id);
+ if(JSON.stringify(current)!==JSON.stringify(previous))stale();
+ tx.set(settings,{platforms:{spPanel:{facebookSupport:{[id]:next}}}},{mergeFields:['platforms.spPanel.facebookSupport.'+id]});
+ const detail=t=>[t.name,t.price?money(t.price):'Liên hệ',t.description,serviceOpts[t.active?'on':'off']].filter(Boolean).join(' · ');
+ record(fbOffers[id].label,detail(current),detail(next));
+}
+
+const menus={...Object.fromEntries(Object.entries(fbOffers).map(([k,v])=>[k,[v.label]])),home:['Tổng quan','layout-dashboard'],orders:['Đơn hàng','shopping-bag'],users:['Khách hàng','users'],wallet:['Giao dịch ví','wallet'],services:['Dịch vụ tương tác','layers'],premium:['Gói Premium','crown'],reports:['Doanh thu','chart-no-axes-combined'],logs:['Nhật ký quản trị','history']};
 const ranks=['Thành Viên','Đại lý','Nhà phân phối'];
 const kinds={deposit:'Nạp tiền',credit:'Cộng điều chỉnh',debit:'Trừ điều chỉnh',refund:'Hoàn tiền'};
-const actions={catalogAdd:'Thêm dịch vụ',catalogEdit:'Sửa dịch vụ',packageAdd:'Thêm gói Premium',productEdit:'Sửa sản phẩm',packageEdit:'Sửa gói Premium',machineEdit:'Sửa dịch vụ',catalogState:'Đổi trạng thái',money:'Điều chỉnh ví',lock:'Trạng thái tài khoản',rank:'Đổi cấp bậc',pricing:'Sửa giá dịch vụ',premium:'Sửa giá Premium',refund:'Hoàn tiền',complete:'Hoàn tất đơn',cost:'Điều chỉnh giá vốn'};
+const actions={facebookEdit:'Sửa dịch vụ Facebook',giaSync:'Đồng bộ GIAMXH',catalogAdd:'Thêm dịch vụ',catalogEdit:'Sửa dịch vụ',packageAdd:'Thêm gói Premium',productEdit:'Sửa sản phẩm',packageEdit:'Sửa gói Premium',machineEdit:'Sửa dịch vụ',catalogState:'Đổi trạng thái',money:'Điều chỉnh ví',lock:'Trạng thái tài khoản',rank:'Đổi cấp bậc',pricing:'Sửa giá dịch vụ',premium:'Sửa giá Premium',refund:'Hoàn tiền',complete:'Hoàn tất đơn',cost:'Điều chỉnh giá vốn'};
 let data={users:[],orders:[],transactions:[],orderCosts:[],adminAudit:[]},byUser=new Map(),byCost=new Map(),catalog=null,products=null,session=null;
 let view='home',filter='',query='',pageNo=1,range=7,items=[],period='month',group='',busy=false,noticeTimer,formId;
 function toast(t,err=false){clearTimeout(noticeTimer);const n=$('toast');n.textContent=t;n.className=err?'err':'';n.hidden=false;noticeTimer=setTimeout(()=>n.hidden=true,4300)}
 function nav(){
-  const sections=roleView()?[['Điều hành',['orders']]]:[['Điều hành',['home','orders','users','wallet']],['Danh mục',['premium','services']],['Báo cáo',['reports','logs']]];
-  document.querySelector('nav').innerHTML=sections.map(([title,keys])=>'<h3>'+title+'</h3>'+keys.map(k=>`<a href="#${k}" title="${menus[k][0]}" aria-label="${menus[k][0]}" class="menu ${k===view?'active':''}">${icon(menus[k][1])}${menus[k][0]}${k==='orders'&&loaded.has('orders')?el('count',data.orders.filter(o=>state(o)==='pending').length):''}</a>`).join('')).join('');
+  const sections=roleView()?[['Điều hành',['orders']]]:[['Điều hành',['home','orders','users','wallet']],['Danh mục',['premium','services',...Object.keys(fbOffers)]],['Báo cáo',['reports','logs']]];
+  document.querySelector('nav').innerHTML=sections.map(([title,keys])=>'<h3>'+title+'</h3>'+keys.map(k=>`<a href="#${k}" title="${menus[k][0]}" aria-label="${menus[k][0]}" class="menu ${fbOffers[k]?'fb-admin-link ':''}${k===view?'active':''}">${fbOffers[k]?fbMark(k):icon(menus[k][1])}${menus[k][0]}${k==='orders'&&loaded.has('orders')?el('count',data.orders.filter(o=>state(o)==='pending').length):''}</a>`).join('')).join('');
   $('current').textContent=menus[view][0];
 }
 const sidebar=$('admin-sidebar'), menuToggle=$('menu'), mobile=matchMedia('(max-width:1000px)');
@@ -912,7 +1153,7 @@ function draw(){
     const list=showOld?catalog.rows:catalog.activeRows;
     const active=list.filter(s=>s.active).length;
     head=title(showOld?'Bảng giá cũ':'Dịch vụ tương tác',showOld?'Dành cho các phiên bản dùng bảng giá cũ.':active+' hoạt động · '+(list.length-active)+' bảo trì',
-      button('oldList',showOld?'Quay lại danh mục':'Bảng giá cũ')+(showOld?'':button('addService','<span aria-hidden="true">＋</span> Thêm dịch vụ','','primary')));
+      button('oldList',showOld?'Quay lại danh mục':'Bảng giá cũ')+(showOld?'':button('addService','<span aria-hidden="true">＋</span> Thêm dịch vụ')+button('giaSync','Đồng bộ GIAMXH','','primary')));
     filtersUI=filters('Tên dịch vụ hoặc mã máy chủ',showOld?{}:serviceOpts,`<select id="group" aria-label="Nền tảng">${opt('','Mọi nền tảng',group)}${(showOld?[...new Set(list.map(t=>t.platform))]:shopPlatforms).map(n=>opt(n,n,group)).join('')}</select>`);
   }else if(view==='premium'){
     const packs=products.flatMap(p=>p.packages),left=packs.filter(k=>k.inStock).length;
@@ -951,7 +1192,7 @@ function renderTable(){
     cols=['Nền tảng','Dịch vụ','Mã máy chủ','Tối thiểu','Giá / lượt',''];
     fn=s=>[esc(s.platform),`<div class="wrap"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`,esc(s.id),num(s.min),unit(s.price),button('service','Sửa giá',s.idx,'mini')];
     }else{
-      items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||s.active===(filter==='on'))&&match(s.id,s.name,s.category,s.platform,s.notice));
+      items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||s.active===(filter==='on'))&&match(s.id,s.name,s.category,s.platform,s.notice,s.providerId||''));
       cols=['Nền tảng','Dịch vụ','Mã','Giới hạn','Giá / lượt','Trạng thái',''];
       fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(r.category)+'</b>'+(r.accept?' <span class="pill">GIAMXH #'+r.providerId+'</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),unit(r.price),stockControl('service',r.id,r.active,'máy chủ '+r.id),button('editService','Chỉnh sửa',r.id,'mini')];
     }
@@ -1041,6 +1282,10 @@ async function save(request,key,s){
       tx.update(user.ref,{locked:request.locked});
       record(id,u.locked?'Đã khóa':'Hoạt động',request.locked?'Đã khóa':'Hoạt động');
     }
+   }else if(action==='facebookEdit'){
+     await saveFacebook(tx,ref,record,request);
+   }else if(action==='giaSync'){
+     await saveGia(tx,ref,record,request);
    }else if(['catalogAdd','catalogEdit','catalogState','packageAdd','machineEdit','productEdit','packageEdit'].includes(action)){
     await saveCatalog(tx,ref,record,request);
    }else if(action==='pricing'){
@@ -1087,10 +1332,14 @@ async function run(request,key){
  busy=true;if(submit)submit.disabled=true;
  try{
    if(['money','refund'].includes(request.action)&&request.amount>=1000000&&prompt('Giao dịch lớn. Nhập lại số tiền '+money(request.amount)+' bằng chữ số để xác nhận.')!==String(request.amount))fail('Đã hủy giao dịch lớn.');
+   if(request.action==='giaSync'){
+     const current=await giaRead();ensure(s);
+     if(giaStable(current)!==request.expected)fail('Danh mục GIAMXH vừa thay đổi. Đóng cửa sổ rồi đồng bộ lại để xem giá mới.');
+   }
    const result=await save(request,key,s);
    if(session!==s)return;
    dialog.close();
-   if(request.action==='catalogAdd'||request.action==='packageAdd'){filter=group=query='';pageNo=1}
+   if(request.action==='catalogAdd'||request.action==='packageAdd'||request.action==='giaSync'){filter=group=query='';pageNo=1}
    if(['productEdit','packageEdit','machineEdit','catalogEdit'].includes(request.action))query='';
    await loadView(true);
    if(session===s)toast(result.repeated?'Yêu cầu đã được xử lý trước đó.':'Đã lưu và cập nhật nhật ký.');
@@ -1157,6 +1406,7 @@ async function clickAction(action,id){
    number('Giá vốn thực tế sau đối soát (VNĐ)','cost',refund?'':c??'',0)+reasonField+
    (action!=='cost'?verify:''),'Xác nhận',v=>({action,id,total:o.total_price,uid:o.uid,cost:+v.cost,before:c??null,status:o.status,amount:refund&&isPart?+v.amount:o.total_price,reason:v.reason,verified:!!v.verified}));
  }
+ case 'giaSync':return openGia();
  case 'oldList':showOld=!showOld;group=query=filter='';pageNo=1;return draw();
  case 'addService':return newService();
  case 'addPackage':return newPackage();
@@ -1181,7 +1431,7 @@ document.addEventListener('click',async e=>{
 
 let db,auth,fs,stopRole,stopProfile,epoch=0,revision=0;
 const tables=['users','transactions','orders','orderCosts','adminAudit'];
-const needed={users:['users'],home:['users','orders','orderCosts','transactions'],reports:['users','orders','orderCosts'],orders:['users','orders','orderCosts'],wallet:['users','transactions'],logs:['users','adminAudit'],premium:[],services:[]};
+const needed={...Object.fromEntries(Object.keys(fbOffers).map(key=>[key,[]])),users:['users'],home:['users','orders','orderCosts','transactions'],reports:['users','orders','orderCosts'],orders:['users','orders','orderCosts'],wallet:['users','transactions'],logs:['users','adminAudit'],premium:[],services:[]};
 const loaded=new Set();
 function fail(msg){throw Error(msg)}
 function ensure(s){if(!s||session!==s||s.uid!==auth.currentUser?.uid)fail('Phiên đăng nhập đã thay đổi.')}
@@ -1339,8 +1589,218 @@ const textField=(value,max,optional=false)=>{
   if((!optional&&!t)||t.length>max||/[<>\u0000-\u0008]/.test(t))fail('Kiểm tra tên và mô tả. Không dùng mã HTML hoặc để trống tên.');
   return t;
 };
+function shopTemplate(doc,item){
+ const p=panelOf(doc),id=item.id;
+ if(p.items?.[id])return false;
+ return !p.giaSync||!!(p.labels?.[id]||p.price4?.[id]||p.sales?.[id]?.enabled);
+}
+function byShopPlatform(a,b){
+ return shopPlatforms.indexOf(a.platform)-shopPlatforms.indexOf(b.platform)||
+    (a.id===480?-1:b.id===480?1:0)||a.category.localeCompare(b.category,'vi')||a.id-b.id;
+}
+// Named display copy for the supplied catalog. Rates and inventory only come from the authorized server.
+const giaTitles={"100":["Facebook","Bình luận Facebook","Bình luận ẩn danh","Chỉ hiển thị số lượng bình luận.","tangbinhluanfacebookdulieuannguoidungchihiensoluongnhanh"],"119":["Facebook","Cảm xúc Facebook","Haha 😁","Gói 1","haha"],"120":["Facebook","Cảm xúc Facebook","Like 👍","Gói 1","like"],"121":["Facebook","Cảm xúc Facebook","Love ❤️","Gói 1","love"],"122":["Facebook","Cảm xúc Facebook","Thương 🤗","Gói 1","thuong"],"123":["Facebook","Cảm xúc Facebook","Wow 😮","Gói 1","ngacnhien"],"124":["Facebook","Cảm xúc Facebook","Buồn 😢","Gói 1","buon"],"125":["Facebook","Cảm xúc Facebook","Phẫn nộ 😡","Gói 1","gian"],"133":["TikTok","Lượt thích video","Lượt thích Việt Nam · Gói cơ bản","Tốc độ rất chậm. Tỷ lệ giảm cao.","tangluotthatimvideovietnamtainguyenkemchatluongtilegiamcaosieucham"],"134":["TikTok","Lượt thích video","Lượt thích Việt Nam · Tài khoản nuôi","Tốc độ rất chậm. Tỷ lệ giảm cao.","tangluotthatimvideovietnamtaikhoannuoichatluongtilegiamcaosieucham"],"139":["TikTok","Chia sẻ video","Chia sẻ toàn cầu","Tốc độ nhanh. Nguồn chất lượng thấp.","tangluotchiasevideodulieutoancautainguyenchatluongthapsieunhanh"],"140":["TikTok","Yêu thích video","Lưu video vào mục yêu thích","Nguồn toàn cầu, tài khoản chất lượng thấp.","tangluotyeuthichvideodulieutoancautaikhoanchatluongthapnhanh"],"150":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Tài khoản có ảnh đại diện","Tài khoản nuôi. Tốc độ nhanh.","tangtheodoifacebookvietnamtainguyennuoichatluongcaotaikhoandepcoavatarnhanh"],"156":["TikTok","Xem video theo thời lượng","Video 20 giây","Áp dụng cho video dài 20 giây. Tỷ lệ giữ chân có thể thay đổi.","tangluotxemvideoxuhuongcothegiuchan60nguoixemapdungchovideo20giaynhanh"],"157":["TikTok","Xem video theo thời lượng","Video 30 giây","Áp dụng cho video dài 30 giây. Tỷ lệ giữ chân có thể thay đổi.","tangluotxemvideoxuhuongcothegiuchan60nguoixemapdungchovideo30giaynhanh"],"162":["Facebook","Chia sẻ Facebook","Chia sẻ ảnh và bài viết","Chỉ hỗ trợ ảnh và bài viết. Nguồn tài khoản ảo.","tangchiasefacebookdulieunguoidungaochihotrochoanhbaivietnhanh"],"163":["Facebook","Chia sẻ Facebook","Chia sẻ bài viết, ảnh, video và Reels","Nguồn tài khoản ảo. Hỗ trợ video và Reels.","tangchiasefacebookdulieunguoidungaochihotroanhbaivietvideoreelsnhanh"],"167":["Facebook","Xem Story","Xem Story toàn cầu","Nguồn có thể trùng tài khoản.","tangluotxemstoryfacebookdulieutoancautaikhoangiongnhaunhanh"],"176":["TikTok","Lượt thích video","Lượt thích toàn cầu","Nguồn tài khoản lâu năm.","tangluotthatimvideodulieutoancautainguyencochatluongnhanh"],"177":["Facebook","Theo dõi ẩn","Theo dõi ẩn · Gói nhanh","Chỉ hiển thị số lượng người theo dõi.","tangluottheodoifacebookdulieuannguoidungchihiensoluongnhanh"],"181":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Gói nâng cao","Tốc độ nhanh. Kiểm tra đối tượng hỗ trợ trước khi đặt.","tangtheodoifacebookvietnamdulieunguoidungthuctainguyenchatluongcaonhanh"],"182":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Gói từ 500 lượt","Tài khoản có ảnh đại diện.","tangtheodoifacebookvietnamtaikhoannguoidungdepcoavatarhangchatluongcaonhanh"],"183":["Facebook","Thành viên nhóm","Thành viên toàn cầu · Tài khoản cá nhân","Chỉ hỗ trợ nhóm công khai. Tốc độ chậm.","tangluotthamgianhomfacebookdulieutoancaudangtrangcanhanchihotrocongkhaicham"],"185":["TikTok","Lượt xem video","Xem video toàn cầu · Tài khoản nuôi","Nguồn toàn cầu. Tốc độ nhanh.","tangluotxemvideodulieutoancautainguyennuoichatluongtilegiamthapnhanh"],"186":["TikTok","Bình luận video","Bình luận theo nội dung yêu cầu","Mỗi dòng một bình luận. Kiểm tra số lượng trước khi mua.","tangbinhluanvideodulieutoancautainguyennuoichatluongcaonoidungbinhluantusoantheoythichnhanh"],"187":["TikTok","Thích bình luận","Thả tim bình luận","Dùng liên kết bình luận theo hướng dẫn của dịch vụ.","tangthatimbinhluandulieutoancautainguyennuoichatluongsieunhanh"],"188":["X","Theo dõi X","Theo dõi toàn cầu","Nguồn tài khoản nuôi.","tangtheodoixtwitterdulieutoancautainguyennuoitraubonhanh"],"194":["TikTok","Xem video theo thời lượng","Video 15 giây","Áp dụng cho video dài 15 giây. Tỷ lệ giữ chân có thể thay đổi.","tangluotxemvideoxuhuongcothegiuchan60nguoixemapdungchovideo15giaynhanh"],"217":["TikTok","Lượt xem video","Xem video toàn cầu · Thiết bị di động","Nguồn thiết bị di động. Tốc độ nhanh.","tangluotxemvideodulieutoancaudangphonefarmchatluongcaonhanh"],"218":["YouTube","Đăng ký kênh","Đăng ký kênh toàn cầu","Dùng liên kết kênh. Tốc độ chậm.","tangluotdangkykenhyoutubedulieutoancautainguyennuoichatluongcaocham"],"219":["YouTube","Lượt thích video","Lượt thích YouTube toàn cầu","Nguồn tài khoản nuôi.","tangtheothalikeyoutubedulieutoancautainguyennuoichatluongnhanh"],"220":["YouTube","Lượt xem video","Lượt xem toàn cầu","Nguồn tài khoản nuôi. Tốc độ nhanh.","tangluotxemvideodulieutoancautainguyennuoichatluongcaonhanh"],"225":["Facebook","Theo dõi Facebook","Theo dõi Facebook toàn cầu · Nguồn Fanpage","Nguồn theo dõi dạng Fanpage. Kiểm tra đúng loại liên kết trước khi mua.","tangtheodoifacebookdulieutoancautainguyennuoidangfanpagehiemgiamnhanh"],"226":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Nguồn Fanpage","Nguồn theo dõi dạng Fanpage. Tốc độ nhanh.","tangluottheodoifacebookdulieunguoidungvietnamdangtrangfanpagehiemgiamnhanh"],"242":["Facebook","Theo dõi Facebook","Theo dõi toàn cầu · Gói tiết kiệm","Nguồn theo dõi dạng Fanpage.","tangtheodoisieuredulieutoancautainguyendangfanpagesieunhanh"],"249":["Facebook","Theo dõi ẩn","Theo dõi ẩn · Gói chậm","Chỉ hiển thị số lượng người theo dõi.","tangtheodoifacebookdulieunguoidunganchihienthisoluongcham"],"251":["TikTok","Lượt thích video","Lượt thích video từ Việt Nam","Nguồn Việt Nam. Tốc độ nhanh.","tangluotthatimvideodulieunguoidungvietnamsieunhanh"],"261":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage gói chậm","Nguồn theo dõi dạng Fanpage. Tốc độ chậm.","tangtheodoifacebookvietnamnguoidungdangtrangfanpagechatluongcaocham"],"270":["Facebook","Cảm xúc Facebook","Like 👍","Gói 2","like"],"271":["Facebook","Cảm xúc Facebook","Thương 🤗","Gói 2","thuong"],"272":["Facebook","Cảm xúc Facebook","Wow 😮","Gói 2","wow"],"273":["Facebook","Cảm xúc Facebook","Haha 😁","Gói 2","haha"],"274":["Facebook","Cảm xúc Facebook","Love ❤️","Gói 2","love"],"275":["Facebook","Cảm xúc Facebook","Buồn 😢","Gói 2","buon"],"276":["Facebook","Thành viên nhóm","Thành viên toàn cầu · Nhóm công khai","Chỉ áp dụng cho nhóm công khai.","tangluotthamgianhomfacebookdulieunguoidungtoancauchihotrochonhomcongkhainhanh"],"278":["Facebook","Xem video Reels","Lượt xem Reels toàn cầu","Dùng liên kết video Reels.","ttangluotxemvideoreelsfacebookdulieutoancaukhonggiamsoluongnhanh"],"280":["TikTok","Theo dõi TikTok","Theo dõi Việt Nam · Gói cơ bản","Tốc độ rất chậm. Tài khoản chất lượng thấp, tỷ lệ giảm cao.","tangluottheodoitoptopvietnamtaikhoannguoidungclonechatluongthaptilegiamcaosieucham"],"282":["TikTok","Theo dõi TikTok","Theo dõi toàn cầu · Gói chậm","Tài khoản nuôi chất lượng thấp, tỷ lệ giảm cao.","tangluottheodoitoptoptaikhoannguoidungnuoichatluongthaptilegiamcaocham"],"288":["Threads","Theo dõi Threads","Theo dõi toàn cầu","Nguồn tài khoản nuôi. Tốc độ nhanh.","tangtheodoithreadsdulieutoancautainguyennuoichatluongnhanh"],"289":["Threads","Lượt thích bài viết","Lượt thích Threads toàn cầu","Dùng liên kết bài viết.","tangthatimthreadsdulieutoancautainguyennuoichatluongnhanh"],"291":["Roblox","Theo dõi Roblox","Theo dõi Roblox quốc tế","Nguồn tài khoản nước ngoài.","theodoirobloxsieuretainguyenngoaitangluottiepcannhanh"],"292":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói nâng cao","Nguồn tài khoản có thể bị khóa. Số lượng có thể giảm.","tangluottheodoisieuvipdulieutoancautainguyendangdiecamgiamthapsieunhanh"],"293":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói tiết kiệm","Nguồn tài khoản trên một tháng, có thể bị khóa.","tangtheodoisieuredulieutoancautainguyendangdiecamtaotren1thangsieunhanh"],"301":["Instagram","Theo dõi Instagram","Theo dõi toàn cầu · Gói cơ bản","Tài khoản chất lượng thấp.","tangtheodoiintasgramdulieutoancautaikhoankemchatluongnhanh"],"302":["Instagram","Theo dõi Instagram","Theo dõi từ Ấn Độ","Tài khoản nuôi lâu năm.","tangluottheodoiinstagramdulieunguoidungindiatainguyennuoikhalaunhanh"],"303":["Instagram","Theo dõi Instagram","Theo dõi từ Brazil","Tài khoản nuôi lâu năm.","tangluottheodoiinstagramdulieunguoidungbraziltainguyennuoikhalaunhanh"],"304":["Telegram","Thành viên kênh và nhóm","Thành viên toàn cầu","Tài khoản nuôi lâu năm.","tangtuongthamgianhomkenhtelegramdulieutoancautainguyennuoikhalausieunhanh"],"305":["Telegram","Thành viên kênh và nhóm","Thành viên Hoa Kỳ","Nguồn tài khoản Hoa Kỳ.","tangluotthamgiakenhnhomtelegramdulieunguoidungusatainguyenchatluongcaosieunhanh"],"306":["Telegram","Khởi động bot","Khởi động bot · Gói 2","Nguồn toàn cầu.","telegrambotstartdulieutoancautainguyenchatluongcaonhanh"],"307":["Telegram","Khởi động bot","Khởi động bot · Gói 1","Nguồn toàn cầu.","telegrambotstartdulieutoancautainguyenchatluongcaonhanh"],"309":["Facebook","Theo dõi Facebook","Theo dõi Facebook toàn cầu · Dạng cá nhân","Nguồn tài khoản cá nhân. Tốc độ chậm.","tangtheodoifacebooksieuredulieutoancaudangcanhancham"],"311":["Facebook","Chia sẻ Facebook","Chia sẻ Facebook · Nhiều định dạng","Kiểm tra định dạng liên kết được hỗ trợ.","tangchiasefacebookdulieutoancauhotrochotatcacacdangnhanh"],"312":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói giảm giá","Có thể thiếu số lượng. Nguồn tài khoản có thể bị khóa.","giamgiatangtheodoisieuredulieutoancautainguyennuoikhatotdangdiecamcothelenthieusoluongsieunhanh"],"330":["Instagram","Theo dõi Instagram","Theo dõi từ Việt Nam","Tài khoản nuôi lâu năm. Tốc độ chậm.","tangtheodoiinstagramtainguyenchatluongcaonuoitaikhoankhalaucham"],"331":["TikTok","Lượt thích","Lượt thích từ Việt Nam","Nguồn tài khoản nuôi lâu năm.","tangluotthatimvietnamtainguyennuoichatluongcaokhalaucham"],"332":["Telegram","Thành viên kênh và nhóm","Thành viên Trung Quốc","Nguồn tài khoản Trung Quốc.","tangluotthamgianhomkenhtelegramchinatainguyennuoichatluongkhaonnhanh"],"335":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói phổ thông","Nguồn tài khoản có thể bị khóa, số lượng có thể giảm.","tangluottheodoisieuredulieutoancautainguyendangdiecamsieunhanh"],"342":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage có ảnh đại diện","Nguồn Fanpage có ảnh đại diện.","tangtheodoifacebookvietnamtainguyendepcoavatardepchatluongcaodangfanpagenhanh"],"343":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage tiêu chuẩn","Nguồn Fanpage nuôi. Tốc độ nhanh.","tangtheodoifacebookvietnamtainguyennuoikhatotdangfanpagenhanh"],"344":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage nâng cao","Nguồn Fanpage nuôi. Tốc độ nhanh.","tangtheodoifacebookvietnamtainguyennuoitraubodangfanpagenhanh"],"345":["TikTok","Lượt xem video","Lượt xem toàn cầu · Gói nhanh","Nguồn tài khoản nuôi.","tangluotxemvideosieusinsodulieutoancautainguyennuoitraubokhachatluongnhanh"],"347":["TikTok","Điểm nhấp tay","Điểm nhấp tay TikTok","Nguồn quốc tế.","tangdiemnhaptaytiktokdulieunguoidungnuocngoainhanh"],"349":["TikTok","Lượt xem video","Lượt xem toàn cầu · Gói tiết kiệm","Tài khoản chất lượng thấp, tỷ lệ giảm cao.","tangluotxemvideosieuredulieutoancautaikhoannguoidungchatluongthaptilegiamcaosieunhanh"],"350":["Facebook","Theo dõi ẩn","Theo dõi ẩn từ Việt Nam","Chỉ hiển thị số lượng.","giamgiatangtheodoifacebookdulieunguoidunganvietnamchihiensoluongnhanh"],"351":["Facebook","Thành viên nhóm","Thành viên toàn cầu · Gói tiêu chuẩn","Nguồn tài khoản nuôi. Tốc độ chậm.","tangthanhviennhomfacebookdulieutoancautainguyennuoikhatotcham"],"352":["Facebook","Thành viên nhóm","Thành viên từ Việt Nam","Nguồn tài khoản Việt Nam. Tốc độ nhanh.","tangthamgianhomfacebookvietnamtainguyennguoidungchatluongcaosieunhanh"]};
+const giaCodes={225:480,150:481,177:482,351:503,278:509,163:508,167:507,100:510,280:513,194:520,156:521,157:522,301:525,303:526,302:527,330:529};
+const giaClean=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/[<>\u0000-\u001F]/g,' ').replace(/\s+/g,' ').trim();
+const giaKey=s=>plain(giaClean(s)).replace(/\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b/g,'').replace(/^sv\d+\s*/,'').replace(/[^a-z0-9]/g,'');
+const giaMatch=(r,net)=>{const t=giaTitles[r.id];return !!t&&t[4]===giaKey(r.name)&&t[0]===net&&(r.id===186)===(r.type==='Custom Comments')};
+const giaNum=v=>Number(v).toLocaleString('vi-VN',{maximumFractionDigits:8});
+const giaStable=v=>JSON.stringify(v,(_,a)=>a&&typeof a==='object'&&!Array.isArray(a)?Object.fromEntries(Object.keys(a).sort().map(k=>[k,a[k]])):a);
+function giaPlatform(value){
+ const normal=plain(giaClean(value)).replace(/[^a-z0-9]/g,'');
+ if(!normal)return '';
+ const exact=shopPlatforms.find(v=>plain(v)===normal);
+ if(exact)return exact;
+ return [['facebook','Facebook'],['tiktok','TikTok'],['toptop','TikTok'],['instagram','Instagram'],['intasgram','Instagram'],['threads','Threads'],['telegram','Telegram'],['youtube','YouTube'],['twitter','X'],['roblox','Roblox'],['shopee','Shopee']].find(([key])=>normal.includes(key))?.[1]||'';
+}
+function giaDescribe(r,platform){
+ const tip=giaTitles[r.id],text=giaClean(r.name),parts=text.split('|').map(x=>x.trim()).filter(Boolean);
+ const match=giaMatch(r,platform);
+ const group=giaClean(r.category);
+ const reaction=[119,120,121,122,123,124,125,270,271,272,273,274,275].includes(r.id);
+ const category=(group&&(!match||reaction)?group:match?tip[1]:group||parts[0]?.replace(/^sv\d+\s*/i,'')||'Dịch vụ khác').slice(0,100);
+ let name=match?tip[2]:(parts[0]||'').replace(/^sv\d+\s*/i,'');
+ if(match&&reaction)name+=' · '+tip[3];
+ const notice=match&&!reaction?tip[3]:parts.slice(1).filter(x=>!/^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(x)).join(' · ');
+ return {category,name:name.slice(0,145),notice:notice.slice(0,250)};
+}
+async function giaRead(){
+ const result=await adminDvs('giamxhCatalog',{});
+ if(!Array.isArray(result.rows)||!result.rows.length||!['VND','USD'].includes(result.currency))fail('Chưa nhận được danh mục. Kiểm tra bản triển khai DonHang.gs.');
+ return {currency:result.currency,rows:result.rows};
+}
+function giaPrepare(doc,source){
+ const p=panelOf(doc),sync=p.giaSync||{},old=sync.codes||{};
+ const sales=p.sales||{},owner=new Map(),taken=new Set();
+ for(const map of [sales,p.items,p.labels,p.price4,p.paused])for(const id of Object.keys(map||{}))taken.add(+id);
+ for(const item of builtInServices)taken.add(item.id);
+ for(const [key,sale] of Object.entries(sales)){
+   if(sale.enabled===true&&sale.provider==='dvsmm'&&isPrice(sale.providerId)&&+old[sale.providerId]!==+key)owner.set(sale.providerId,+key);
+ }
+ let fallback=100000;
+ const reserved=new Set(Object.values(old).map(Number));
+ for(const id of reserved)taken.add(id);
+ const batch=[];
+ for(const r of source.rows){
+   const previous=old[r.id],manual=owner.get(r.id);
+   const useFixed=manual||previous&&p.giaEdited?.[previous]===true;
+   let id=manual||previous;
+   const name=giaClean(r.name).split('|')[0];
+   const net=giaPlatform(r.platform)||giaPlatform(r.category)||giaPlatform(name)||p.items?.[previous]?.platform||'';
+   const known=giaMatch(r,net);
+   if(!id){
+     const wanted=known&&giaCodes[r.id];
+     if(wanted&&!reserved.has(wanted)&&!p.items?.[wanted]&&!p.labels?.[wanted]&&!p.price4?.[wanted]&&!sales[wanted])id=wanted;
+     else if(!taken.has(r.id))id=r.id;
+     else {while(taken.has(fallback))fallback++;id=fallback++}
+   }
+   taken.add(id);reserved.add(id);
+   const prev=sales[id];
+   const changed=Boolean(previous&&prev?.remoteName&&(giaKey(prev.remoteName)!==giaKey(r.name)||prev.remotePlatform!==r.platform||p.items?.[previous]?.platform!==net||!!prev.comments!==(r.type==='Custom Comments')));
+   const cautious=changed||(!known&&!previous)||!net||(!previous&&!!r.platform&&!giaPlatform(r.platform));
+   batch.push({r,id,fixed:!!useFixed,net,changed,cautious,manual:!!manual,
+     selected:!r.reason&&!useFixed&&!cautious&&p.paused?.[id]!==true&&(!previous||prev?.enabled===true)});
+ }
+ const available=new Set(source.rows.map(r=>r.id));
+ const gone=Object.entries(old).filter(([key,id])=>!available.has(+key)&&!p.giaEdited?.[id]&&sales[id]?.enabled);
+ return {batch,gone};
+}
+function giaQuote(row,cfg){
+ const source=row.r,price=source.rate*cfg.fx/cfg.rateUnit;
+ const price4=Math.ceil(price*(100+cfg.percent)*100-1e-7);
+ let reason=source.reason;
+ if(!reason&&(!isPrice(price4)||price<=0||!Number.isSafeInteger(price4*source.max)))reason='Giá hoặc giới hạn quá lớn';
+ if(!reason&&!row.net)reason='Chọn nền tảng';
+ return {price,price4,reason};
+}
+function giaConfig(form,currency){
+ const f=form.elements;
+ return {currency,percent:f.giaPercentage.valueAsNumber,fx:f.giaFx.valueAsNumber,rateUnit:+f.giaUnits.value};
+}
+async function openGia(){
+ if(busy||!session)return;
+ const s=session;
+ const loading=popup('Đồng bộ GIAMXH','<div class="gia-loading" role="status">Đang đọc giá và dịch vụ từ GIAMXH…</div>','',null);
+ let fresh,doc;
+ try{[fresh,doc]=await Promise.all([giaRead(),prices(s)])}
+ catch(e){if(loading.isConnected&&dialog.open)loading.querySelector('.error').textContent=safeError(e);return}
+ if(!loading.isConnected||!dialog.open||session!==s)return;
+ const {batch,gone}=giaPrepare(doc,fresh),p=panelOf(doc),saved=p.giaSync||{},usd=fresh.currency==='USD';
+ const fields=`<div class="gia-top"><b>${batch.length} dịch vụ từ GIAMXH</b><span>Giá nguồn · ${esc(fresh.currency)}</span></div>
+<div class="gia-grid">
+${number('Cộng vào giá vốn (%)','giaPercentage',saved.percent??25,0,1000,.01)}
+${number('Tỷ giá sang VNĐ','giaFx',usd?(saved.currency==='USD'?saved.fx:25000):1,.000001,1e9,.000001)}
+${choice('Giá nguồn áp dụng cho','giaUnits',{'1':'1 lượt','1000':'1.000 lượt'},'1000')}
+</div>
+<div class="gia-filters"><input name="giaFind" type="search" placeholder="Tìm tên dịch vụ hoặc mã" aria-label="Tìm tên dịch vụ hoặc mã">
+<select name="giaPlatform" aria-label="Lọc nền tảng">${opt('','Mọi nền tảng','')+shopPlatforms.map(t=>opt(t,t,'')).join('')}</select>
+<select name="giaState" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option><option value="on">Mở bán</option><option value="review">Cần kiểm tra</option><option value="off">Bảo trì</option><option value="fixed">Giữ riêng</option></select>
+<button type="button" data-gia-bulk="on">Chọn hợp lệ</button><button type="button" data-gia-bulk="off">Bỏ chọn</button></div>
+<div class="gia-summary" role="status"></div>
+<div class="gia-table"><div class="gia-head"><span></span><span>Dịch vụ</span><span>Nền tảng · Giới hạn</span><span>Vốn / lượt</span><span>Bán / lượt</span></div><div class="gia-rows"></div></div>
+<small class="gia-info">Bộ lọc chỉ giới hạn các dòng hiển thị và thao tác chọn nhanh. Khi lưu, toàn bộ danh mục được áp dụng. Dòng bỏ chọn sẽ ở chế độ bảo trì. Dòng cần đối chiếu phải được chọn riêng. Các cấu hình bạn đã chỉnh tay được giữ lại. Mẫu cũ chưa chỉnh sẽ ẩn.</small>
+${checkField('Tôi đã kiểm tra dịch vụ, đơn vị giá và tỷ giá. Cho phép gửi đơn thật với các dòng đã chọn.','giaAck',false,true)}
+`;
+ const form=popup('Đồng bộ GIAMXH',fields,'Áp dụng danh mục',v=>{
+   const cfg=giaConfig(form,fresh.currency);
+   if(!v.giaAck||!Number.isFinite(cfg.percent)||cfg.percent<0||cfg.percent>1000||!Number.isFinite(cfg.fx)||cfg.fx<=0||![1,1000].includes(cfg.rateUnit))fail('Kiểm tra giá và xác nhận danh mục.');
+   const plan=batch.map(row=>({...row,...giaQuote(row,cfg)}));
+   if(!plan.some(row=>!row.fixed&&!row.reason)&&!gone.length&&!saved.codes)fail('Chưa có dịch vụ hợp lệ để áp dụng.');
+   if(plan.some(row=>row.selected&&(row.fixed||row.reason)))fail('Kiểm tra những dịch vụ được chọn.');
+   const n=plan.filter(x=>x.selected).length;
+   if(!confirm('Áp dụng danh mục và mở bán '+n+' dịch vụ tự động?\nDòng hợp lệ bỏ chọn sẽ ở trạng thái Bảo trì. '+gone.length+' mã đã biến mất sẽ tạm dừng. Các dịch vụ chỉnh tay được giữ riêng.'))fail('Chưa lưu thay đổi.');
+   return {action:'giaSync',cfg,plan,gone,before:giaStable(p),expected:giaStable(fresh),reason:'Đồng bộ GIAMXH theo danh mục đã đối chiếu'};
+ });
+ dialog.classList.add('wide');form.classList.add('gia-form');
+ const f=form.elements,box=form.querySelector('.gia-rows'),summary=form.querySelector('.gia-summary');
+ f.giaFx.readOnly=!usd;
+ f.giaUnits.value=String(saved.rateUnit||1000);
+ const stateOf=row=>row.fixed?'fixed':row.selected?'on':row.cautious||giaQuote(row,giaConfig(form,fresh.currency)).reason?'review':'off';
+ const current=()=>batch.filter(row=>{
+   if(f.giaState.value&&stateOf(row)!==f.giaState.value)return false;
+   const str=plain([row.net,row.r.id,row.id,giaClean(row.r.name),row.r.category,giaDescribe(row.r,row.net).name].join(' '));
+   return str.includes(plain(f.giaFind.value.trim().replace(/^#/,'')))&&(!f.giaPlatform.value||f.giaPlatform.value===row.net);
+ });
+ function paint(reset=true){
+   const cfg=giaConfig(form,fresh.currency),rows=current();
+   if(reset){f.giaAck.checked=false;form.querySelector('.error').textContent=''}
+   let count=0,skip=0,fixed=0,review=0;
+   batch.forEach(row=>{
+     const q=giaQuote(row,cfg);
+     if(row.fixed)fixed++;
+     else if(q.reason){skip++;row.selected=false}
+     else if(row.selected)count++;
+     else if(row.cautious)review++;
+   });
+   summary.textContent=count+' mở bán · '+(batch.length-count-skip-fixed-review)+' bảo trì · '+(skip+review)+' cần kiểm tra · '+fixed+' giữ riêng'+(gone.length?' · '+gone.length+' ngừng cung cấp':'');
+   box.innerHTML=rows.map(row=>{
+     const {r,id,net}=row,info=giaDescribe(r,net),q=giaQuote(row,cfg);
+     const blocked=!!q.reason||row.fixed;
+     const label=row.fixed?'Giữ chỉnh sửa riêng':q.reason|| (row.selected?'Mở bán':row.cautious?'Cần đối chiếu':'Bảo trì');
+     const input='<input type="checkbox" aria-label="Mở bán mã '+r.id+'" data-gia="'+r.id+'" '+(row.selected?'checked':'')+' '+(blocked?'disabled':'')+'>';
+     const netField=(!row.fixed&&!r.reason&&!giaPlatform(r.platform))?'<select data-choose="'+r.id+'" aria-label="Nền tảng mã '+r.id+'">'+opt('','Chọn nền tảng',net)+shopPlatforms.map(t=>opt(t,t,net)).join('')+'</select>':esc(net||r.platform||'—');
+     return '<div class="gia-row">'+input+'<div class="gia-desc"><b>'+esc(info.name||'Thiếu tên')+'</b><small>GIAMXH #'+r.id+' → Web #'+id+' · '+esc(info.category)+'</small><details><summary>Thông tin nguồn</summary>'+esc(giaClean(r.name))+'<br>'+esc(r.type)+' · '+esc(info.notice)+'</details></div>'+
+     '<div class="gia-net">'+netField+'<small>'+num(r.min)+' – '+num(r.max)+'</small></div>'+
+     '<div class="gia-val"><small>'+giaNum(r.rate)+' '+esc(cfg.currency)+'</small>'+(q.price>0&&Number.isFinite(q.price)?giaNum(q.price)+' đ':'—')+'</div>'+
+     '<div class="gia-end"><b>'+(blocked?'—':giaNum(q.price4/10000)+' đ')+'</b><small class="'+(row.selected?'gia-good':'gia-warn')+'">'+esc(label)+'</small></div></div>';
+   }).join('')||'<p>Không có dịch vụ trùng với bộ lọc.</p>';
+ }
+ f.giaFind.oninput=f.giaPlatform.onchange=f.giaState.onchange=()=>{paint(false);box.scrollTop=0};
+ f.giaFx.oninput=f.giaPercentage.oninput=f.giaUnits.onchange=()=>paint();
+ box.onchange=e=>{
+   const el=e.target,row=batch.find(t=>t.r.id===Number(el.dataset.gia||el.dataset.choose));if(!row)return;
+   if(el.dataset.choose){row.net=el.value;row.selected=false;row.cautious=true}
+   else row.selected=el.checked;
+   const pos=box.scrollTop;paint();box.scrollTop=pos;
+ };
+ for(const btn of form.querySelectorAll('[data-gia-bulk]'))btn.onclick=()=>{
+   const cfg=giaConfig(form,fresh.currency);
+   for(const row of current())if(!row.fixed&&!giaQuote(row,cfg).reason&&(!row.cautious||btn.dataset.giaBulk==='off'))row.selected=btn.dataset.giaBulk==='on';
+   paint();
+ };
+ paint();
+}
+
+
+async function saveGia(tx,ref,record,r){
+ const key=ref('settings','servicesData'),doc=(await tx.get(key)).data()||{};
+ const p=structuredClone(panelOf(doc));
+ if(giaStable(p)!==r.before)stale();
+ const codes={...(p.giaSync?.codes||{})};
+ p.items??={};p.paused??={};p.sales??={};p.price4??={};
+ let sales=0,held=0,skipped=0;
+ function suspend(id){
+   if(!id||p.giaEdited?.[id])return;
+   p.paused[id]=true;
+   if(p.sales[id])Object.assign(p.sales[id],{enabled:false,version:crypto.randomUUID()});
+ }
+ for(const [,id] of r.gone)suspend(id);
+ for(const row of r.plan){
+   const {id,r:t,net}=row;
+   if(row.fixed)continue;
+   if(row.reason){suspend(codes[t.id]);skipped++;continue}
+   if(!shopPlatforms.includes(net)||!isPrice(row.price4)||!isPrice(t.min)||!isPrice(t.max)||t.min>t.max)fail('Dữ liệu nguồn không hợp lệ.');
+   if(p.items[id]&&codes[t.id]!==id)stale();
+   const info=giaDescribe(t,net);
+   if(!info.name||!info.category)fail('Thiếu tên hoặc nhóm dịch vụ. Kiểm tra mã '+t.id);
+   const item={...info,id,platform:net,comments:t.type==='Custom Comments',min:t.min,max:t.max,price4:row.price4};
+   p.items[id]=item;p.price4[id]=item.price4;p.paused[id]=!row.selected;codes[t.id]=id;
+   configureSales(p,item,{accept:true,mapping:{provider:'dvsmm',providerId:t.id,remoteName:t.name,remotePlatform:t.platform,
+     currency:r.cfg.currency,rateUnit:r.cfg.rateUnit,fx:r.cfg.fx,min:t.min,max:t.max}});
+   if(row.selected)sales++;else held++;
+ }
+ p.giaSync={...r.cfg,codes,updatedAt:Date.now(),version:crypto.randomUUID()};
+ if(new TextEncoder().encode(JSON.stringify({...doc,platforms:{...doc.platforms,spPanel:p}})).length>810000)fail('Danh mục quá lớn cho một tài liệu Firestore. Chưa lưu thay đổi.');
+ tx.set(key,{platforms:{spPanel:p}},{mergeFields:['platforms.spPanel']});
+ record('Danh mục GIAMXH',Object.keys(panelOf(doc).giaSync?.codes||{}).length+' mã đã nhập',
+   sales+' mở bán · '+held+' bảo trì · '+skipped+' chờ kiểm tra · '+r.gone.length+' ngừng · cộng '+r.cfg.percent+'% · '+r.cfg.fx+' VNĐ/'+r.cfg.currency);
+}
+
+
 function panelRows(doc){
- const rows=[...shopServices(doc).reverse(),...builtInServices].map(s=>{
+ const list=[...shopServices(doc).reverse(),...builtInServices.filter(x=>shopTemplate(doc,x))];
+ if(panelOf(doc).giaSync)list.sort(byShopPlatform);
+ const rows=list.map(s=>{
    const override=panelOf(doc).price4?.[s.id];
    const price4=isPrice(override)?override:s.price4;
    const sale=panelOf(doc).sales?.[s.id];
@@ -1369,6 +1829,7 @@ function adminStatusChange(e){
  }else{
    const item=catalog.activeRows.find(v=>String(v.id)===id);
    if(!item)return;
+   if(on&&!item.accept&&item.providerId)return toast('Mã đang ngừng cung cấp. Đồng bộ GIAMXH trước khi mở bán.',true);
    Object.assign(request,{name:item.name,before:item.active,version:item.version});
  }
  sel.disabled=true;
@@ -1387,6 +1848,7 @@ async function adminDvs(action,params){
    if(!reply.ok||payload.app!=='socialpro-accounts-spark-v1'||payload.shop!==2||payload.project!==firebaseConfig.projectId)throw Error();
  }catch{fail('Kiểm tra kết nối mạng và phiên bản triển khai DonHang.gs trong SocialPro Tài Khoản.')}
  ensure(s);
+ if(!payload.ok&&payload.code==='invalid'&&action==='giamxhCatalog')fail('Cập nhật DonHang.gs và triển khai Phiên bản mới trên ứng dụng Tài Khoản hiện có.');
  if(!payload.ok)fail(({denied:'Cần đăng nhập bằng quản trị viên.',key:'Chưa có GIAMXH_API_KEY trong Thuộc tính của tập lệnh.',
     closed:'Dịch vụ nguồn đang tạm dừng.',changed:'Đơn đã thay đổi, hãy tải lại.',notFound:'Không tìm thấy mã này trong danh sách dịch vụ GIAMXH.',
     unsupported:'Chỉ hỗ trợ Default và Custom Comments có giá, loại tiền và giới hạn hợp lệ.',
@@ -1431,12 +1893,12 @@ function bindDvs(form,previous){
      if(!form.isConnected||version!==n)return;
      if(!t||t.id!==id)fail('Không khớp mã nguồn.');
      form._source=t;
-     result.textContent='#'+id+' · '+[t.platform,t.name].filter(Boolean).join(' · ')+'\n'+t.type+' · '+num(t.min)+' – '+num(t.max)+' lượt\nGiá nguồn '+t.rate+' '+t.currency;
+     result.textContent='#'+id+' · '+[giaClean(t.platform),giaClean(t.name)].filter(Boolean).join(' · ')+'\n'+t.type+' · '+num(t.min)+' – '+num(t.max)+' lượt\nGiá nguồn '+giaNum(t.rate)+' '+t.currency;
      price.hidden=false;
      for(const el of price.querySelectorAll('input,select'))el.disabled=false;
      const same=previous.providerId===id&&previous.currency===t.currency;
-     f.rateUnit.value=same?String(previous.rateUnit):'';
-     f.fx.readOnly=t.currency==='VND';f.fx.value=f.fx.readOnly?'1':same?previous.fx:'';
+     f.rateUnit.value=same?String(previous.rateUnit):'1000';
+     f.fx.readOnly=t.currency==='VND';f.fx.value=f.fx.readOnly?'1':same?previous.fx:t.currency==='USD'?25000:'';
      totals();
    }catch(err){if(n===version)result.textContent=safeError(err)}
    finally{if(n===version)test.disabled=false}
@@ -1468,7 +1930,7 @@ function newService(previous){
   '<label>Nhóm dịch vụ<input name="category" list="known-groups" maxlength="100" required placeholder="Chọn nhóm hoặc nhập tên mới" value="'+esc(value.category)+'"></label><datalist id="known-groups"></datalist>'+
   lineField('Tên dịch vụ','name',value.name,145)+
   pair(number('Mã máy chủ','server',value.id,1,999999999),number('Giá mỗi lượt (đ)','rate',value.price??'',0.0001,1e9,0.0001))+
-  pair(number('Tối thiểu','min',value.min,1,1e8),number('Tối đa','max',value.max,1,1e8))+
+  pair(number('Tối thiểu','min',value.min,1,Number.MAX_SAFE_INTEGER),number('Tối đa','max',value.max,1,Number.MAX_SAFE_INTEGER))+
   noteField('Mô tả dịch vụ (tùy chọn)','notice',value.notice,250)+
   checkField('Yêu cầu danh sách bình luận','comments',!!value.comments)+
   orderCheck(value);
@@ -1604,6 +2066,7 @@ async function saveCatalog(tx,ref,record,r){
  if(r.action==='catalogState'){
    const s=rows.find(t=>String(t.id)===r.id);
    if(!s||s.name!==r.name||s.active!==r.before||s.version!==r.version)stale();
+   if(r.on&&!s.accept&&s.providerId)stale();
    (panel.paused??={})[r.id]=!r.on;
    record('#'+r.id+' · '+s.name,serviceOpts[r.before?'on':'off'],serviceOpts[r.on?'on':'off']);
  }else if(r.action==='machineEdit'){
@@ -1622,6 +2085,8 @@ async function saveCatalog(tx,ref,record,r){
    if(r.previous&&(!exists?.added||JSON.stringify(exists)!==JSON.stringify(r.previous)))stale();
    if(rows.some(t=>t.id!==a.id&&t.platform===a.platform&&plain(t.category)===plain(a.category)&&plain(t.name)===plain(a.name)))
      fail('Dịch vụ đã có trong nhóm này.');
+   if(Object.values(panel.giaSync?.codes||{}).includes(a.id))(panel.giaEdited??={})[a.id]=true;
+   if(panel.price4?.[a.id])panel.price4[a.id]=a.price4;
    (panel.items??={})[a.id]=a;
    (panel.paused??={})[a.id]=!r.on;
    configureSales(panel,a,r);
@@ -1657,11 +2122,16 @@ async function loadView(force=false){
  if(force){stopWalletFeed();loaded.clear();products=catalog=null}
  $('refresh').disabled=true;nav();
  const keys=(s.staff?['orders']:needed[v]).filter(t=>!loaded.has(t));
- const wait=keys.length||v==='premium'&&!products||v==='services'&&!catalog;
+ const wait=Object.hasOwn(fbOffers,v)||keys.length||v==='premium'&&!products||v==='services'&&!catalog;
  if(wait)main.innerHTML='<div class="box empty" role="status">Đang tải dữ liệu…</div>';
  try{
   const result=await Promise.all(keys.map(k=>list(k,s)));
   if(session!==s||revision!==r)return;
+  if(Object.hasOwn(fbOffers,v)){
+    const doc=await prices(s);
+    if(session===s&&revision===r&&!s.staff)fbEditPage(v,doc);
+    return;
+  }
   if(v==='services'&&!catalog){const doc=await prices(s);if(revision!==r)return;catalog=serviceRows(doc)}
   if(v==='premium'&&!products){const doc=await prices(s);if(revision!==r)return;products=productRows(doc)}
   keys.forEach((k,i)=>{data[k]=k==='transactions'?(walletFeed?.rows||result[i]):result[i];loaded.add(k)});
