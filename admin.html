@@ -366,6 +366,10 @@ nav .menu i.fb-emblem{width:19px;height:19px}
   #top-logo .sp-wordmark{--size:462% auto;--pos:left center;aspect-ratio:1}
 }
 </style>
+<style>
+.hold-info{display:grid;justify-items:start;gap:5px}.hold-info .state-picker{font-size:12px;min-width:120px}
+.fb-actions button.fb-example{width:100%;padding:12px;background:#2463eb;color:white;border-radius:10px;font-weight:600;opacity:1}
+</style>
 </head><body><svg style="display:none" aria-hidden="true"><symbol id="ad-layout-dashboard" viewBox="0 0 24 24">
   <rect width="7" height="9" x="3" y="3" rx="1" />
   <rect width="7" height="5" x="14" y="3" rx="1" />
@@ -867,7 +871,7 @@ const badge=(t,c='')=>el('pill '+c,esc(t));
 const button=(name,label,id='',cls='')=>`<button type="button" class="${cls}" data-act="${name}" data-id="${esc(id)}">${label}</button>`;
 const opt=(v,t,selected)=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(t)}</option>`;
 const searchText='Tìm theo tên, email hoặc UID';
-// Facebook owner support is a contact service, separate from the interaction order flow.
+// Dịch vụ Facebook do Admin xử lý sau khi khách đặt đơn.
 const fbOffers={
  'tich-xanh-facebook':{
    label:'Lên tích xanh Facebook',en:'Facebook verification',
@@ -916,8 +920,8 @@ function fbCard(key,item,contact=''){
       <div class="fb-line"><span class="fb-brand">Facebook</span>${item.active?'':'<span class="fb-paused">Bảo trì</span>'}</div>
       <h2>${esc(item.name)}</h2>
       ${item.description?'<p class="fb-description">'+esc(item.description)+'</p>':''}
-      <div class="fb-price"><span>Giá dịch vụ</span><b>${item.price?money(item.price):'Liên hệ'}</b></div>
-      ${!item.active?'<p class="fb-hold">Dịch vụ đang tạm ngừng nhận yêu cầu.</p>':contact?'<div class="fb-actions">'+contact+'</div>':''}
+      <div class="fb-price"><span>Giá dịch vụ</span><b>${item.price?money(item.price):'Chưa có giá'}</b></div>
+      ${contact?'<div class="fb-actions">'+contact+'</div>':''}
     </div></article>`;
 }
 function fbEditPage(key,doc){
@@ -927,14 +931,14 @@ function fbEditPage(key,doc){
     <h2>Thông tin dịch vụ</h2>
     ${lineField('Tên dịch vụ','name',item.name,120)}
     <label>Mô tả dịch vụ<textarea name="description" rows="5" maxlength="800">${esc(item.description)}</textarea></label>
-    <div class="pair"><label>Giá bán (VNĐ)<input name="price" type="number" inputmode="numeric" min="0" max="10000000000" step="1" placeholder="Liên hệ" value="${item.price||''}"></label>
+    <div class="pair"><label>Giá bán (VNĐ)<input name="price" type="number" inputmode="numeric" min="0" max="10000000000" step="1" placeholder="Chưa mở bán" value="${item.price||''}"></label>
     ${choice('Trạng thái','state',serviceOpts,item.active?'on':'off')}</div>
-    <small>Để trống hoặc nhập 0 để hiển thị “Liên hệ”.</small>
+    <small>Nhập giá lớn hơn 0 để mở nút Mua ngay. Để trống hoặc nhập 0 để tắt mua.</small>
     <div role="alert" class="error"></div>
     <div class="controls"><button type="reset">Hoàn tác</button><button type="submit" class="primary">Lưu thay đổi</button></div>
   </form>
   <section class="fb-preview"><h2>Xem trước</h2><div id="fb-result"></div>
-    <small>Khi dịch vụ hoạt động, khách có thể liên hệ qua Zalo hoặc Telegram. Dịch vụ này không tự trừ tiền trong ví.</small>
+    <small>Sau khi xác nhận mua, khách trả từ ví và nhận mã đơn để liên hệ Admin qua Zalo hoặc Telegram. Bạn xử lý đơn ở mục Đơn hàng.</small>
   </section></div>`;
  const form=$('fb-editor'),f=form.elements,err=form.querySelector('.error'),submit=form.querySelector('[type=submit]');
  const values=()=>({name:f.namedItem('name').value.trim(),description:f.description.value.trim(),price:Number(f.price.value),active:f.state.value==='on'});
@@ -943,7 +947,7 @@ function fbEditPage(key,doc){
    const draft=values();
    if(!draft.name)draft.name='Tên dịch vụ';
    if(!Number.isSafeInteger(draft.price)||draft.price<0)draft.price=0;
-   $('fb-result').innerHTML=fbCard(key,draft);
+   $('fb-result').innerHTML=fbCard(key,draft,'<button disabled type="button" class="fb-example">'+(!draft.active?'Đang bảo trì':draft.price?'Mua ngay':'Chưa mở bán')+'</button>');
  }
  form.addEventListener('input',preview);
  form.onreset=()=>queueMicrotask(()=>{if(form.isConnected)preview()});
@@ -971,7 +975,7 @@ async function saveFacebook(tx,ref,record,request){
  const current=fbOffer((await tx.get(settings)).data()||{},id);
  if(JSON.stringify(current)!==JSON.stringify(previous))stale();
  tx.set(settings,{platforms:{spPanel:{facebookSupport:{[id]:next}}}},{mergeFields:['platforms.spPanel.facebookSupport.'+id]});
- const detail=t=>[t.name,t.price?money(t.price):'Liên hệ',t.description,serviceOpts[t.active?'on':'off']].filter(Boolean).join(' · ');
+ const detail=t=>[t.name,t.price?money(t.price):'Chưa có giá',t.description,serviceOpts[t.active?'on':'off']].filter(Boolean).join(' · ');
  record(fbOffers[id].label,detail(current),detail(next));
 }
 
@@ -1119,7 +1123,7 @@ function filters(placeholder,opts={},other=''){
 function match(...values){return plain(values.join(' ')).includes(plain(query.trim()))}
 function matchesUser(id,...other){const u=byUser.get(id);return match(id,u?.email,u?.username,...other)}
 const orderColumns=['Mã đơn','Khách hàng','Dịch vụ','Thành tiền','Trạng thái','Thời gian',''];
-const labelId=o=>o.api_order_id||o.id.split('_').at(-1).slice(0,9);
+const labelId=o=>o.order_code||o.api_order_id||o.id.split('_').at(-1).slice(0,9);
 function orderRow(o){
  const key=state(o);
  return [el('blue','#'+esc(labelId(o))),customer(o.uid),`<span class="clip" title="${esc(o.service_name)}">${esc(o.service_name)}</span>`,`<b>${money(o.total_price)}</b>`,badge(key==='pending'?states[key][0]:o.status,states[key][2]),el('muted',date(o.created_at)),button('order',view==='home'?icon('chevron-right')+'<span hidden>Chi tiết đơn</span>':'Chi tiết',o.id,view==='home'?'plain':'mini')];
@@ -1148,12 +1152,12 @@ function draw(){
     filtersUI=filters('Tìm mã giao dịch hoặc khách hàng',kinds);
   }else if(view==='orders'){
     head=title('Đơn hàng','Theo dõi đơn GIAMXH, xác nhận giao Premium và xử lý hoàn tiền.');
-    filtersUI=filters('Mã đơn, khách hàng hoặc liên kết',{...Object.fromEntries(Object.entries(states).map(([k,v])=>[k,v[0]])),manual:'Premium',dvsmm:'GIAMXH',review:'Chờ xử lý thủ công'});
+    filtersUI=filters('Mã đơn, khách hàng hoặc liên kết',{...Object.fromEntries(Object.entries(states).map(([k,v])=>[k,v[0]])),manual:'Premium',facebook:'Hỗ trợ Facebook',dvsmm:'GIAMXH',review:'Chờ xử lý thủ công'});
   }else if(view==='services'){
     const list=showOld?catalog.rows:catalog.activeRows;
-    const active=list.filter(s=>s.active).length;
+    const active=list.filter(s=>s.active&&!s.giaHold).length;
     head=title(showOld?'Bảng giá cũ':'Dịch vụ tương tác',showOld?'Dành cho các phiên bản dùng bảng giá cũ.':active+' hoạt động · '+(list.length-active)+' bảo trì',
-      button('oldList',showOld?'Quay lại danh mục':'Bảng giá cũ')+(showOld?'':button('addService','<span aria-hidden="true">＋</span> Thêm dịch vụ')+button('giaSync','Đồng bộ GIAMXH','','primary')));
+      button('oldList',showOld?'Quay lại danh mục':'Bảng giá cũ')+(showOld?'':button('addService','<span aria-hidden="true">＋</span> Thêm dịch vụ')+button('giaCheck','Cập nhật bảo trì')+button('giaSync','Đồng bộ GIAMXH','','primary')));
     filtersUI=filters('Tên dịch vụ hoặc mã máy chủ',showOld?{}:serviceOpts,`<select id="group" aria-label="Nền tảng">${opt('','Mọi nền tảng',group)}${(showOld?[...new Set(list.map(t=>t.platform))]:shopPlatforms).map(n=>opt(n,n,group)).join('')}</select>`);
   }else if(view==='premium'){
     const packs=products.flatMap(p=>p.packages),left=packs.filter(k=>k.inStock).length;
@@ -1177,7 +1181,7 @@ function renderTable(){
   if(!$('table'))return;
   let cols,fn;
   if(view==='orders'){
-    items=data.orders.filter(o=>(!filter||state(o)===filter||o.provider===filter)&&matchesUser(o.uid,o.link,o.service_name,o.api_order_id,o.id));cols=orderColumns;fn=orderRow;
+    items=data.orders.filter(o=>(!filter||state(o)===filter||o.provider===filter)&&matchesUser(o.uid,o.link,o.service_name,o.api_order_id,o.order_code||'',o.id));cols=orderColumns;fn=orderRow;
   }else if(view==='users'){
     items=data.users.filter(u=>matchesUser(u.id)&&(!filter||!!u.locked===(filter==='locked')));
     cols=['Khách hàng','Ngày tham gia','Cấp bậc','Số dư','Tổng nạp','Trạng thái',''];
@@ -1192,9 +1196,9 @@ function renderTable(){
     cols=['Nền tảng','Dịch vụ','Mã máy chủ','Tối thiểu','Giá / lượt',''];
     fn=s=>[esc(s.platform),`<div class="wrap"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`,esc(s.id),num(s.min),unit(s.price),button('service','Sửa giá',s.idx,'mini')];
     }else{
-      items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||s.active===(filter==='on'))&&match(s.id,s.name,s.category,s.platform,s.notice,s.providerId||''));
+      items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||(s.active&&!s.giaHold)===(filter==='on'))&&match(s.id,s.name,s.category,s.platform,s.notice,s.providerId||''));
       cols=['Nền tảng','Dịch vụ','Mã','Giới hạn','Giá / lượt','Trạng thái',''];
-      fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(r.category)+'</b>'+(r.accept?' <span class="pill">GIAMXH #'+r.providerId+'</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),unit(r.price),stockControl('service',r.id,r.active,'máy chủ '+r.id),button('editService','Chỉnh sửa',r.id,'mini')];
+      fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(r.category)+'</b>'+(r.accept?' <span class="pill">GIAMXH #'+r.providerId+'</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),unit(r.price),serviceSwitch(r),button('editService','Chỉnh sửa',r.id,'mini')];
     }
   }else if(view==='premium'){
     items=products.flatMap(p=>p.packages.map(pkg=>({product:p.name,about:p.desc,i:p.index,j:pkg.index,...pkg}))).filter(r=>(!group||String(r.i)===group)&&(!filter||r.inStock===(filter==='on'))&&match(r.product,r.about,r.name,r.desc)).sort((a,b)=>Number(!!b.added)-Number(!!a.added));
@@ -1341,6 +1345,10 @@ async function run(request,key){
    dialog.close();
    if(request.action==='catalogAdd'||request.action==='packageAdd'||request.action==='giaSync'){filter=group=query='';pageNo=1}
    if(['productEdit','packageEdit','machineEdit','catalogEdit'].includes(request.action))query='';
+   if(request.action==='giaSync'){
+     try{await adminDvs('giamxhMaintenance',{})}
+     catch{await loadView(true);if(session===s)toast('Đã lưu danh mục. Hãy kiểm tra lại đồng bộ bảo trì.',true);return}
+   }
    await loadView(true);
    if(session===s)toast(result.repeated?'Yêu cầu đã được xử lý trước đó.':'Đã lưu và cập nhật nhật ký.');
  }finally{busy=false;if(submit)submit.disabled=false}
@@ -1358,7 +1366,7 @@ function orderDialog(o){
  if(!o.settled&&!o.refund_amount&&(waiting||/Chờ giao|^Một phần|^Đã hủy/.test(o.status)))actions.push(button('refund','Hoàn tiền',id,'danger'));
  if(o.channel==='apps-script'&&o.api_order_id&&!o.settled&&!realized(o))actions.push(button('dvsRefresh','Cập nhật GIAMXH',id,'primary'));
  if(realized(o))actions.push(button('cost','Cập nhật giá vốn',id));
- popup('Đơn #'+labelId(o),details({'Mã nội bộ':id,'Khách hàng':byUser.get(o.uid)?.username||o.uid,'Dịch vụ':o.service_name,'Liên kết / liên hệ':o.link,'Ghi chú':o.note||'—','Mã dịch vụ':o.service_id,'Mã dịch vụ GIAMXH':o.provider_service_id,'Bình luận':o.comments,'Mã giảm giá':o.coupon,'Chiết khấu':num(o.discount)+'%','Số lượng':num(o.quantity),'Còn lại':o.remains,'Đã trừ':money(o.total_price),'Đã hoàn':money(o.refund_amount),'Giá vốn':cost?money(cost.cost)+(cost.estimated?' (tạm tính)':''):'Chưa có','Trạng thái':o.status,'Thời gian':date(o.created_at)})+
+ popup('Đơn #'+esc(labelId(o)),details({'Mã nội bộ':id,'Khách hàng':byUser.get(o.uid)?.username||o.uid,'Dịch vụ':o.service_name,'Liên kết / liên hệ':o.link,'Ghi chú':o.note||'—','Mã dịch vụ':o.service_id,'Mã dịch vụ GIAMXH':o.provider_service_id,'Bình luận':o.comments,'Mã giảm giá':o.coupon,'Chiết khấu':num(o.discount)+'%','Số lượng':num(o.quantity),'Còn lại':o.remains,'Đã trừ':money(o.total_price),'Đã hoàn':money(o.refund_amount),'Giá vốn':cost?money(cost.cost)+(cost.estimated?' (tạm tính)':''):'Chưa có','Trạng thái':o.status,'Thời gian':date(o.created_at)})+
  (o.status==='Chờ xử lý thủ công'?'<p>Đây là đơn chờ xử lý thủ công. Chỉ xác nhận sau khi giao dịch vụ.</p>':waiting?'<p>Đối chiếu trên GIAMXH trước khi xác nhận hoặc hoàn tiền. Không gửi lại đơn. Chờ ít nhất 2 phút từ lúc tạo.</p>':'')+
  (manual&&!realized(o)?'<p>Giao tài khoản qua kênh riêng trước khi xác nhận. Không ghi mật khẩu vào nhật ký.</p>':'')+(roleView()?'':actions.join('')));
 }
@@ -1404,7 +1412,20 @@ async function clickAction(action,id){
    return popup(actions[action],details({'Mã đơn':labelId(o),'Khách hàng':byUser.get(o.uid)?.username||o.uid,'Đã trừ':money(o.total_price)})+
    (refund?(isPart?number('Số tiền hoàn (VNĐ)','amount','',1,o.total_price):'<p>Hoàn toàn bộ '+money(o.total_price)+' vào ví khách hàng.</p>'):'')+
    number('Giá vốn thực tế sau đối soát (VNĐ)','cost',refund?'':c??'',0)+reasonField+
-   (action!=='cost'?verify:''),'Xác nhận',v=>({action,id,total:o.total_price,uid:o.uid,cost:+v.cost,before:c??null,status:o.status,amount:refund&&isPart?+v.amount:o.total_price,reason:v.reason,verified:!!v.verified}));
+   (action==='cost'?'':o.provider==='facebook'?checkField('Tôi đã kiểm tra mã đơn, khách hàng, số tiền và kết quả xử lý.','verified',false,true):verify),'Xác nhận',v=>({action,id,total:o.total_price,uid:o.uid,cost:+v.cost,before:c??null,status:o.status,amount:refund&&isPart?+v.amount:o.total_price,reason:v.reason,verified:!!v.verified}));
+ }
+ case 'giaCheck':{
+   const s=session,btn=document.querySelector('[data-act="giaCheck"]');
+   if(btn.disabled)return;
+   btn.disabled=true;btn.textContent='Đang kiểm tra…';
+   try{
+     const res=await adminDvs('giamxhMaintenance',{});
+     ensure(s);
+     if(view!=='services')return;
+     await loadView(true);
+     if(session===s)toast(res.mapped?res.blocked+'/'+res.mapped+' mã nguồn đang bảo trì.':'Chưa có mã GIAMXH liên kết.');
+   }finally{btn.disabled=false;btn.textContent='Cập nhật bảo trì'}
+   return;
  }
  case 'giaSync':return openGia();
  case 'oldList':showOld=!showOld;group=query=filter='';pageNo=1;return draw();
@@ -1436,6 +1457,7 @@ const loaded=new Set();
 function fail(msg){throw Error(msg)}
 function ensure(s){if(!s||session!==s||s.uid!==auth.currentUser?.uid)fail('Phiên đăng nhập đã thay đổi.')}
 function hideApp(t,kind="denied"){
+  stopHolds?.();stopHolds=null;
   stopWalletFeed();
   clearTimeout(otpTimeout);watchOrders?.();watchOrders=null;alerts=[];notifyCount();$('otp-open').hidden=true;
   dialog.classList.remove('wide');
@@ -1774,11 +1796,11 @@ async function saveGia(tx,ref,record,r){
    p.paused[id]=true;
    if(p.sales[id])Object.assign(p.sales[id],{enabled:false,version:crypto.randomUUID()});
  }
- for(const [,id] of r.gone)suspend(id);
+ // A missing provider ID is held separately so the previous manual setting survives.
  for(const row of r.plan){
    const {id,r:t,net}=row;
    if(row.fixed)continue;
-   if(row.reason){suspend(codes[t.id]);skipped++;continue}
+   if(row.reason){if(!t.hold)suspend(codes[t.id]);skipped++;continue}
    if(!shopPlatforms.includes(net)||!isPrice(row.price4)||!isPrice(t.min)||!isPrice(t.max)||t.min>t.max)fail('Dữ liệu nguồn không hợp lệ.');
    if(p.items[id]&&codes[t.id]!==id)stale();
    const info=giaDescribe(t,net);
@@ -1804,7 +1826,8 @@ function panelRows(doc){
    const override=panelOf(doc).price4?.[s.id];
    const price4=isPrice(override)?override:s.price4;
    const sale=panelOf(doc).sales?.[s.id];
-   return {...s,...machineText(doc,s),price4,price:price4/10000,active:!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
+   const giaHold=sale?.enabled===true&&sale.provider==='dvsmm'&&doc.giaMaintenance?.['p'+sale.providerId]||'';
+   return {...s,...machineText(doc,s),giaHold,price4,price:price4/10000,active:!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
      providerId:sale?.providerId||0,currency:sale?.currency||'',rateUnit:sale?.rateUnit||0,fx:sale?.fx||0,version:sale?.version||''};
  });
  return rows;
@@ -1814,6 +1837,13 @@ const stockControl=(kind,id,on,label)=>{
  return '<select class="state-picker '+(on?'on':'off')+'" aria-label="'+esc('Trạng thái '+label)+'" data-toggle="'+kind+'" data-item="'+id+'">'+
    Object.entries(states).map(([k,t])=>opt(k,t,on?'on':'off')).join('')+'</select>';
 };
+function serviceSwitch(row){
+ const select=stockControl('service',row.id,row.active,'máy chủ '+row.id);
+ if(!row.giaHold)return select;
+ const why=({missing:'Mã tạm vắng',invalid:'Giá hoặc giới hạn lỗi'})[row.giaHold]||'GIAMXH';
+ return '<div class="hold-info"><span class="pill orange">Bảo trì · '+why+'</span>'+
+   select.replace('>Hoạt động<','>Tự mở lại<').replace('>Bảo trì<','>Giữ bảo trì<')+'</div>';
+}
 function adminStatusChange(e){
  const sel=e.target.closest('[data-toggle]');
  if(!sel||!session)return;
@@ -1848,7 +1878,7 @@ async function adminDvs(action,params){
    if(!reply.ok||payload.app!=='socialpro-accounts-spark-v1'||payload.shop!==2||payload.project!==firebaseConfig.projectId)throw Error();
  }catch{fail('Kiểm tra kết nối mạng và phiên bản triển khai DonHang.gs trong SocialPro Tài Khoản.')}
  ensure(s);
- if(!payload.ok&&payload.code==='invalid'&&action==='giamxhCatalog')fail('Cập nhật DonHang.gs và triển khai Phiên bản mới trên ứng dụng Tài Khoản hiện có.');
+ if(!payload.ok&&payload.code==='invalid'&&['giamxhCatalog','giamxhMaintenance'].includes(action))fail('Cập nhật DonHang.gs và triển khai Phiên bản mới trên ứng dụng Tài Khoản hiện có.');
  if(!payload.ok)fail(({denied:'Cần đăng nhập bằng quản trị viên.',key:'Chưa có GIAMXH_API_KEY trong Thuộc tính của tập lệnh.',
     closed:'Dịch vụ nguồn đang tạm dừng.',changed:'Đơn đã thay đổi, hãy tải lại.',notFound:'Không tìm thấy mã này trong danh sách dịch vụ GIAMXH.',
     unsupported:'Chỉ hỗ trợ Default và Custom Comments có giá, loại tiền và giới hạn hợp lệ.',
@@ -1934,7 +1964,7 @@ function newService(previous){
   noteField('Mô tả dịch vụ (tùy chọn)','notice',value.notice,250)+
   checkField('Yêu cầu danh sách bình luận','comments',!!value.comments)+
   orderCheck(value);
- const form=popup(previous?'Sửa dịch vụ':'Thêm dịch vụ mới',fields,previous?'Lưu thay đổi':'Thêm dịch vụ',v=>{
+ const form=popup(previous?'Sửa dịch vụ':'Thêm dịch vụ mới',(value.giaHold?'<p class="hint">GIAMXH đang bảo trì. Chọn Hoạt động để cho phép tự mở lại sau khi nguồn hoạt động.</p>':'')+fields,previous?'Lưu thay đổi':'Thêm dịch vụ',v=>{
    const item={platform:v.platform,category:textField(v.category,100),name:textField(v.name,145),id:+v.server,
      price4:Math.round(Number(v.rate)*10000),min:+v.min,max:+v.max,notice:textField(v.notice,250,true),comments:!!v.comments};
    if(!shopPlatforms.includes(item.platform)||!isPrice(item.id)||!isPrice(item.min)||!isPrice(item.max)||item.min>item.max||
@@ -2110,13 +2140,28 @@ function serviceRows(doc){
     rows.push({platform:p.name||key,key,i,j,id:String(sv.id??''),name:service.name||'',desc:sv.desc||'',price:Number(sv.price),min:service.min});
   }));
  }
- return {rows,stored:src!==DEFAULT_PLATFORMS,activeRows:panelRows(doc)};
+ return {rows,stored:src!==DEFAULT_PLATFORMS,activeRows:panelRows(doc),holds:JSON.stringify(doc.giaMaintenance||{})};
 }
 async function prices(s){
  const doc=await fs.getDocFromServer(fs.doc(db,'settings','servicesData'));
  ensure(s);return doc.data()||{};
 }
+let stopHolds=null;
+function followHolds(s){
+ if(stopHolds)return;
+ stopHolds=fs.onSnapshot(fs.doc(db,'settings','servicesData'),snap=>{
+   if(session!==s||!catalog||view!=='services'||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+   const doc=snap.data()||{};
+   if(catalog.holds===JSON.stringify(doc.giaMaintenance||{}))return;
+   catalog=serviceRows(doc);
+   const typing=document.activeElement===$('query'),caret=$('query')?.selectionStart;
+   draw();
+   if(typing&&$('query')){$('query').focus({preventScroll:true});$('query').setSelectionRange(caret,caret)}
+ },()=>{if(session===s)toast('Mất kết nối cập nhật bảo trì. Hãy tải lại trang.',true)});
+}
 async function loadView(force=false){
+ if(view!=='services'||force){stopHolds?.();stopHolds=null}
+ if(view!=='services')catalog=null;
  const s=session,v=view,r=++revision;
  if(!s)return;
  if(force){stopWalletFeed();loaded.clear();products=catalog=null}
@@ -2133,6 +2178,7 @@ async function loadView(force=false){
     return;
   }
   if(v==='services'&&!catalog){const doc=await prices(s);if(revision!==r)return;catalog=serviceRows(doc)}
+  if(v==='services')followHolds(s);
   if(v==='premium'&&!products){const doc=await prices(s);if(revision!==r)return;products=productRows(doc)}
   keys.forEach((k,i)=>{data[k]=k==='transactions'?(walletFeed?.rows||result[i]):result[i];loaded.add(k)});
   indexes();draw();
