@@ -200,6 +200,8 @@ nav h3{margin-top:15px}nav .menu{padding-block:10px}
 </style><style>
 #dialog:has(.gia-form){width:min(1020px,96vw);max-height:96dvh}
 #dialog .gia-form{gap:11px;padding:15px 20px 19px}
+.sync-policy{display:grid;gap:4px;background:var(--pale);padding:11px 14px;border-radius:10px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.sync-policy strong{font-size:14px}.sync-policy label{margin-top:3px}
 .gia-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;font-size:14px}
 .gia-top span{font-size:12px;color:var(--blue);font-weight:650}
 .gia-grid,.gia-filters{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1196,9 +1198,9 @@ function renderTable(){
     cols=['Nền tảng','Dịch vụ','Mã máy chủ','Tối thiểu','Giá / lượt',''];
     fn=s=>[esc(s.platform),`<div class="wrap"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`,esc(s.id),num(s.min),unit(s.price),button('service','Sửa giá',s.idx,'mini')];
     }else{
-      items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||(s.active&&!s.giaHold)===(filter==='on'))&&match(s.id,s.name,s.category,s.platform,s.notice,s.providerId||''));
+      items=catalog.activeRows.filter(s=>(!group||s.platform===group)&&(!filter||(s.active&&!s.giaHold)===(filter==='on'))&&match(s.id,s.name,menuOrder.label(s),s.category,s.platform,s.notice,s.providerId||''));
       cols=['Nền tảng','Dịch vụ','Mã','Giới hạn','Giá / lượt','Trạng thái',''];
-      fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(r.category)+'</b>'+(r.accept?' <span class="pill">GIAMXH #'+r.providerId+'</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),unit(r.price),serviceSwitch(r),button('editService','Chỉnh sửa',r.id,'mini')];
+      fn=r=>[esc(r.platform),'<div class="wrap"><b>'+esc(menuOrder.label(r))+'</b>'+(r.accept?' <span class="pill">GIAMXH #'+r.providerId+'</span>':'')+'<small>'+esc(r.name)+'</small></div>',el('blue','#'+r.id),num(r.min)+' – '+num(r.max),r.missingLink?'—':unit(r.price),serviceSwitch(r),button('editService','Chỉnh sửa',r.id,'mini')];
     }
   }else if(view==='premium'){
     items=products.flatMap(p=>p.packages.map(pkg=>({product:p.name,about:p.desc,i:p.index,j:pkg.index,...pkg}))).filter(r=>(!group||String(r.i)===group)&&(!filter||r.inStock===(filter==='on'))&&match(r.product,r.about,r.name,r.desc)).sort((a,b)=>Number(!!b.added)-Number(!!a.added));
@@ -1581,7 +1583,7 @@ function shopServices(doc){
     if(!item||!isPrice(item.id)||String(item.id)!==key||!shopPlatforms.includes(item.platform)||
        !isPrice(item.min)||!isPrice(item.max)||item.min>item.max||!isPrice(item.price4)||
        ![item.name,item.category].every(t=>typeof t==='string'&&t.trim()))continue;
-    result.push({id:item.id,name:item.name.slice(0,145),category:item.category.slice(0,100),platform:item.platform,
+    result.push({id:item.id,sv:isPrice(item.sv)?item.sv:0,name:item.name.slice(0,145),category:item.category.slice(0,100),platform:item.platform,
       min:item.min,max:item.max,notice:String(item.notice||'').slice(0,250),comments:item.comments===true,
       price4:item.price4,price100:item.price4/100,rate:String(item.price4/10000),added:true});
   }
@@ -1614,12 +1616,96 @@ const textField=(value,max,optional=false)=>{
 function shopTemplate(doc,item){
  const p=panelOf(doc),id=item.id;
  if(p.items?.[id])return false;
+ if(p.giaSync&&item.platform==='Facebook'&&item.category==='Cảm Xúc Ẩn'&&
+   !Object.values(p.items||{}).some(v=>v?.platform==='Facebook'&&v.category==='Cảm Xúc Ẩn'))return true;
  return !p.giaSync||!!(p.labels?.[id]||p.price4?.[id]||p.sales?.[id]?.enabled);
 }
-function byShopPlatform(a,b){
- return shopPlatforms.indexOf(a.platform)-shopPlatforms.indexOf(b.platform)||
-    (a.id===480?-1:b.id===480?1:0)||a.category.localeCompare(b.category,'vi')||a.id-b.id;
+// The original menu defines the position of each group, including empty ones.
+// Normalize only for display. Never change a saved ID, category, price or provider link.
+function makeMenuOrder(template){
+  const groups=new Map(),positions=new Map(),serverSlots=new Map(),counts=new Map();
+  const normalize=v=>String(v||'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
+    .replace(/đ/g,'d').replace(/🇻🇳|ᴠɴ|viet\s*nam/g,'vn')
+    .replace(/[^a-z0-9]/g,'').replaceAll('intasgram','instagram');
+  const clean=s=>{
+    const raw=String(s.category||s.name||'').trim();
+    const [prefix,...rest]=raw.split('|');
+    const group=rest.length&&normalize(prefix)===normalize(s.platform)?rest.join('|').trim()||raw:raw;
+    if(s.platform==='Facebook'&&/cam xuc.*\ban\b/i.test(group.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return 'Cảm Xúc Ẩn';
+    // Some older Instagram imports used the same category for both regions.
+    if(s.platform==='Instagram'&&normalize(group)==='theodoiinstagram'&&
+      /(?:🇻🇳|ᴠɴ|việt nam|\bvn\b)/i.test(s.name||''))return 'Theo Dõi Instagram ᴠɴ';
+    return group;
+  };
+  const key=(platform,value)=>platform+'|'+normalize(value);
+  for(const s of template){
+    const k=key(s.platform,clean(s));
+    if(!positions.has(k)){
+      positions.set(k,positions.size);
+      groups.set(k,s.category);
+    }
+    const sv=(counts.get(k)||0)+1;
+    counts.set(k,sv);
+    if(!s.empty)serverSlots.set(s.id,{k,sv});
+  }
+  // Earlier imports used short labels and sometimes repeated the platform before "|".
+  for(const [platform,aliases] of Object.entries({
+    Facebook:{
+      'Theo Dõi Facebook ᴠɴ':['Theo dõi Việt Nam','Theo dõi VN'],
+      'Theo Dõi Ẩn':['Theo dõi Facebook ẩn'],
+      'Cảm Xúc Ẩn':['Cảm xúc Facebook ẩn','Cảm xúc ẩn Facebook','Cảm xúc ẩn FB','Cảm xúc FB ẩn'],
+      'Cảm Xúc Facebook ᴠɴ':['Cảm xúc Việt Nam'],
+      'Lượt Xem Video Reels':['Xem video Reels'],
+      'Lượt Xem Story Facebook':['Xem Story']
+    },
+    TikTok:{
+      'Theo Dõi Chậm ᴠɴ':['Theo dõi TikTok'],
+      'Tim Video Nhanh':['Tăng tim nhanh','Tăng tim video nhanh'],
+      'Tăng Tim Video ᴠɴ':['Lượt thích video'],
+      'Tăng Lượt Xem Video':['Lượt xem video'],
+      'Lượt Xem Xu Hướng 💸':['Xem video theo thời lượng']
+    },
+    Threads:{'Like Threads':['Lượt thích bài viết']},
+    Telegram:{'Thành Viên Kênh':['Thành viên kênh và nhóm']},
+    YouTube:{'Lượt Xem YouTube':['Lượt xem video'],'Like Youtube':['Lượt thích video'],'Đăng Ký Kênh':['Đăng ký kênh YouTube']},
+    X:{'Theo Dõi X / Twitter':['Theo dõi X','Theo dõi Twitter']}
+  })){
+    for(const [label,names] of Object.entries(aliases)){
+      for(const alias of names)groups.set(key(platform,alias),label);
+    }
+  }
+  function label(s){
+    const name=clean(s),k=key(s.platform,name);
+    return groups.get(k)||name;
+  }
+  function groupKey(s){
+    const name=clean(s),canonical=groups.get(key(s.platform,name));
+    return canonical?key(s.platform,canonical):s.platform+'|custom:'+name.normalize('NFC').toLocaleLowerCase('vi');
+  }
+  function serverNumber(s,sourceName){
+    const n=Number(String(sourceName||s.name||'').trim().match(/^sv\s*(\d+)\b/i)?.[1]);
+    if(Number.isSafeInteger(n)&&n>0)return n;
+    if(Number.isSafeInteger(s.sv)&&s.sv>0)return s.sv;
+    const slot=serverSlots.get(s.id);
+    return slot?.k===groupKey(s)?slot.sv:0;
+  }
+  function sort(rows,doc,project=row=>row){
+    const panel=panelOf(doc),sales=panel.sales||{};
+    const sorted=rows.map(row=>{
+      const s=project(row),k=groupKey(s),sale=sales[s.id];
+      const net=shopPlatforms.indexOf(s.platform);
+      return {row,net:net<0?shopPlatforms.length:net,k,rank:positions.get(k)??positions.size,
+        sv:serverNumber(s,s.remoteName||sale?.remoteName)||Number.MAX_SAFE_INTEGER,
+        paused:!!(s.maintenance||s.giaHold||s.active===false),
+        id:s.id};
+    });
+    sorted.sort((a,b)=>a.net-b.net||a.rank-b.rank||a.k.localeCompare(b.k,'vi')||
+      a.sv-b.sv||Number(a.paused)-Number(b.paused)||String(a.id).localeCompare(String(b.id),'vi',{numeric:true}));
+    return sorted.map(t=>t.row);
+  }
+  return {label,groupKey,serverNumber,sort};
 }
+const menuOrder=makeMenuOrder([...builtInServices,...emptyGroups]);
 // Named display copy for the supplied catalog. Rates and inventory only come from the authorized server.
 const giaTitles={"100":["Facebook","Bình luận Facebook","Bình luận ẩn danh","Chỉ hiển thị số lượng bình luận.","tangbinhluanfacebookdulieuannguoidungchihiensoluongnhanh"],"119":["Facebook","Cảm xúc Facebook","Haha 😁","Gói 1","haha"],"120":["Facebook","Cảm xúc Facebook","Like 👍","Gói 1","like"],"121":["Facebook","Cảm xúc Facebook","Love ❤️","Gói 1","love"],"122":["Facebook","Cảm xúc Facebook","Thương 🤗","Gói 1","thuong"],"123":["Facebook","Cảm xúc Facebook","Wow 😮","Gói 1","ngacnhien"],"124":["Facebook","Cảm xúc Facebook","Buồn 😢","Gói 1","buon"],"125":["Facebook","Cảm xúc Facebook","Phẫn nộ 😡","Gói 1","gian"],"133":["TikTok","Lượt thích video","Lượt thích Việt Nam · Gói cơ bản","Tốc độ rất chậm. Tỷ lệ giảm cao.","tangluotthatimvideovietnamtainguyenkemchatluongtilegiamcaosieucham"],"134":["TikTok","Lượt thích video","Lượt thích Việt Nam · Tài khoản nuôi","Tốc độ rất chậm. Tỷ lệ giảm cao.","tangluotthatimvideovietnamtaikhoannuoichatluongtilegiamcaosieucham"],"139":["TikTok","Chia sẻ video","Chia sẻ toàn cầu","Tốc độ nhanh. Nguồn chất lượng thấp.","tangluotchiasevideodulieutoancautainguyenchatluongthapsieunhanh"],"140":["TikTok","Yêu thích video","Lưu video vào mục yêu thích","Nguồn toàn cầu, tài khoản chất lượng thấp.","tangluotyeuthichvideodulieutoancautaikhoanchatluongthapnhanh"],"150":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Tài khoản có ảnh đại diện","Tài khoản nuôi. Tốc độ nhanh.","tangtheodoifacebookvietnamtainguyennuoichatluongcaotaikhoandepcoavatarnhanh"],"156":["TikTok","Xem video theo thời lượng","Video 20 giây","Áp dụng cho video dài 20 giây. Tỷ lệ giữ chân có thể thay đổi.","tangluotxemvideoxuhuongcothegiuchan60nguoixemapdungchovideo20giaynhanh"],"157":["TikTok","Xem video theo thời lượng","Video 30 giây","Áp dụng cho video dài 30 giây. Tỷ lệ giữ chân có thể thay đổi.","tangluotxemvideoxuhuongcothegiuchan60nguoixemapdungchovideo30giaynhanh"],"162":["Facebook","Chia sẻ Facebook","Chia sẻ ảnh và bài viết","Chỉ hỗ trợ ảnh và bài viết. Nguồn tài khoản ảo.","tangchiasefacebookdulieunguoidungaochihotrochoanhbaivietnhanh"],"163":["Facebook","Chia sẻ Facebook","Chia sẻ bài viết, ảnh, video và Reels","Nguồn tài khoản ảo. Hỗ trợ video và Reels.","tangchiasefacebookdulieunguoidungaochihotroanhbaivietvideoreelsnhanh"],"167":["Facebook","Xem Story","Xem Story toàn cầu","Nguồn có thể trùng tài khoản.","tangluotxemstoryfacebookdulieutoancautaikhoangiongnhaunhanh"],"176":["TikTok","Lượt thích video","Lượt thích toàn cầu","Nguồn tài khoản lâu năm.","tangluotthatimvideodulieutoancautainguyencochatluongnhanh"],"177":["Facebook","Theo dõi ẩn","Theo dõi ẩn · Gói nhanh","Chỉ hiển thị số lượng người theo dõi.","tangluottheodoifacebookdulieuannguoidungchihiensoluongnhanh"],"181":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Gói nâng cao","Tốc độ nhanh. Kiểm tra đối tượng hỗ trợ trước khi đặt.","tangtheodoifacebookvietnamdulieunguoidungthuctainguyenchatluongcaonhanh"],"182":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Gói từ 500 lượt","Tài khoản có ảnh đại diện.","tangtheodoifacebookvietnamtaikhoannguoidungdepcoavatarhangchatluongcaonhanh"],"183":["Facebook","Thành viên nhóm","Thành viên toàn cầu · Tài khoản cá nhân","Chỉ hỗ trợ nhóm công khai. Tốc độ chậm.","tangluotthamgianhomfacebookdulieutoancaudangtrangcanhanchihotrocongkhaicham"],"185":["TikTok","Lượt xem video","Xem video toàn cầu · Tài khoản nuôi","Nguồn toàn cầu. Tốc độ nhanh.","tangluotxemvideodulieutoancautainguyennuoichatluongtilegiamthapnhanh"],"186":["TikTok","Bình luận video","Bình luận theo nội dung yêu cầu","Mỗi dòng một bình luận. Kiểm tra số lượng trước khi mua.","tangbinhluanvideodulieutoancautainguyennuoichatluongcaonoidungbinhluantusoantheoythichnhanh"],"187":["TikTok","Thích bình luận","Thả tim bình luận","Dùng liên kết bình luận theo hướng dẫn của dịch vụ.","tangthatimbinhluandulieutoancautainguyennuoichatluongsieunhanh"],"188":["X","Theo dõi X","Theo dõi toàn cầu","Nguồn tài khoản nuôi.","tangtheodoixtwitterdulieutoancautainguyennuoitraubonhanh"],"194":["TikTok","Xem video theo thời lượng","Video 15 giây","Áp dụng cho video dài 15 giây. Tỷ lệ giữ chân có thể thay đổi.","tangluotxemvideoxuhuongcothegiuchan60nguoixemapdungchovideo15giaynhanh"],"217":["TikTok","Lượt xem video","Xem video toàn cầu · Thiết bị di động","Nguồn thiết bị di động. Tốc độ nhanh.","tangluotxemvideodulieutoancaudangphonefarmchatluongcaonhanh"],"218":["YouTube","Đăng ký kênh","Đăng ký kênh toàn cầu","Dùng liên kết kênh. Tốc độ chậm.","tangluotdangkykenhyoutubedulieutoancautainguyennuoichatluongcaocham"],"219":["YouTube","Lượt thích video","Lượt thích YouTube toàn cầu","Nguồn tài khoản nuôi.","tangtheothalikeyoutubedulieutoancautainguyennuoichatluongnhanh"],"220":["YouTube","Lượt xem video","Lượt xem toàn cầu","Nguồn tài khoản nuôi. Tốc độ nhanh.","tangluotxemvideodulieutoancautainguyennuoichatluongcaonhanh"],"225":["Facebook","Theo dõi Facebook","Theo dõi Facebook toàn cầu · Nguồn Fanpage","Nguồn theo dõi dạng Fanpage. Kiểm tra đúng loại liên kết trước khi mua.","tangtheodoifacebookdulieutoancautainguyennuoidangfanpagehiemgiamnhanh"],"226":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Nguồn Fanpage","Nguồn theo dõi dạng Fanpage. Tốc độ nhanh.","tangluottheodoifacebookdulieunguoidungvietnamdangtrangfanpagehiemgiamnhanh"],"242":["Facebook","Theo dõi Facebook","Theo dõi toàn cầu · Gói tiết kiệm","Nguồn theo dõi dạng Fanpage.","tangtheodoisieuredulieutoancautainguyendangfanpagesieunhanh"],"249":["Facebook","Theo dõi ẩn","Theo dõi ẩn · Gói chậm","Chỉ hiển thị số lượng người theo dõi.","tangtheodoifacebookdulieunguoidunganchihienthisoluongcham"],"251":["TikTok","Lượt thích video","Lượt thích video từ Việt Nam","Nguồn Việt Nam. Tốc độ nhanh.","tangluotthatimvideodulieunguoidungvietnamsieunhanh"],"261":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage gói chậm","Nguồn theo dõi dạng Fanpage. Tốc độ chậm.","tangtheodoifacebookvietnamnguoidungdangtrangfanpagechatluongcaocham"],"270":["Facebook","Cảm xúc Facebook","Like 👍","Gói 2","like"],"271":["Facebook","Cảm xúc Facebook","Thương 🤗","Gói 2","thuong"],"272":["Facebook","Cảm xúc Facebook","Wow 😮","Gói 2","wow"],"273":["Facebook","Cảm xúc Facebook","Haha 😁","Gói 2","haha"],"274":["Facebook","Cảm xúc Facebook","Love ❤️","Gói 2","love"],"275":["Facebook","Cảm xúc Facebook","Buồn 😢","Gói 2","buon"],"276":["Facebook","Thành viên nhóm","Thành viên toàn cầu · Nhóm công khai","Chỉ áp dụng cho nhóm công khai.","tangluotthamgianhomfacebookdulieunguoidungtoancauchihotrochonhomcongkhainhanh"],"278":["Facebook","Xem video Reels","Lượt xem Reels toàn cầu","Dùng liên kết video Reels.","ttangluotxemvideoreelsfacebookdulieutoancaukhonggiamsoluongnhanh"],"280":["TikTok","Theo dõi TikTok","Theo dõi Việt Nam · Gói cơ bản","Tốc độ rất chậm. Tài khoản chất lượng thấp, tỷ lệ giảm cao.","tangluottheodoitoptopvietnamtaikhoannguoidungclonechatluongthaptilegiamcaosieucham"],"282":["TikTok","Theo dõi TikTok","Theo dõi toàn cầu · Gói chậm","Tài khoản nuôi chất lượng thấp, tỷ lệ giảm cao.","tangluottheodoitoptoptaikhoannguoidungnuoichatluongthaptilegiamcaocham"],"288":["Threads","Theo dõi Threads","Theo dõi toàn cầu","Nguồn tài khoản nuôi. Tốc độ nhanh.","tangtheodoithreadsdulieutoancautainguyennuoichatluongnhanh"],"289":["Threads","Lượt thích bài viết","Lượt thích Threads toàn cầu","Dùng liên kết bài viết.","tangthatimthreadsdulieutoancautainguyennuoichatluongnhanh"],"291":["Roblox","Theo dõi Roblox","Theo dõi Roblox quốc tế","Nguồn tài khoản nước ngoài.","theodoirobloxsieuretainguyenngoaitangluottiepcannhanh"],"292":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói nâng cao","Nguồn tài khoản có thể bị khóa. Số lượng có thể giảm.","tangluottheodoisieuvipdulieutoancautainguyendangdiecamgiamthapsieunhanh"],"293":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói tiết kiệm","Nguồn tài khoản trên một tháng, có thể bị khóa.","tangtheodoisieuredulieutoancautainguyendangdiecamtaotren1thangsieunhanh"],"301":["Instagram","Theo dõi Instagram","Theo dõi toàn cầu · Gói cơ bản","Tài khoản chất lượng thấp.","tangtheodoiintasgramdulieutoancautaikhoankemchatluongnhanh"],"302":["Instagram","Theo dõi Instagram","Theo dõi từ Ấn Độ","Tài khoản nuôi lâu năm.","tangluottheodoiinstagramdulieunguoidungindiatainguyennuoikhalaunhanh"],"303":["Instagram","Theo dõi Instagram","Theo dõi từ Brazil","Tài khoản nuôi lâu năm.","tangluottheodoiinstagramdulieunguoidungbraziltainguyennuoikhalaunhanh"],"304":["Telegram","Thành viên kênh và nhóm","Thành viên toàn cầu","Tài khoản nuôi lâu năm.","tangtuongthamgianhomkenhtelegramdulieutoancautainguyennuoikhalausieunhanh"],"305":["Telegram","Thành viên kênh và nhóm","Thành viên Hoa Kỳ","Nguồn tài khoản Hoa Kỳ.","tangluotthamgiakenhnhomtelegramdulieunguoidungusatainguyenchatluongcaosieunhanh"],"306":["Telegram","Khởi động bot","Khởi động bot · Gói 2","Nguồn toàn cầu.","telegrambotstartdulieutoancautainguyenchatluongcaonhanh"],"307":["Telegram","Khởi động bot","Khởi động bot · Gói 1","Nguồn toàn cầu.","telegrambotstartdulieutoancautainguyenchatluongcaonhanh"],"309":["Facebook","Theo dõi Facebook","Theo dõi Facebook toàn cầu · Dạng cá nhân","Nguồn tài khoản cá nhân. Tốc độ chậm.","tangtheodoifacebooksieuredulieutoancaudangcanhancham"],"311":["Facebook","Chia sẻ Facebook","Chia sẻ Facebook · Nhiều định dạng","Kiểm tra định dạng liên kết được hỗ trợ.","tangchiasefacebookdulieutoancauhotrochotatcacacdangnhanh"],"312":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói giảm giá","Có thể thiếu số lượng. Nguồn tài khoản có thể bị khóa.","giamgiatangtheodoisieuredulieutoancautainguyennuoikhatotdangdiecamcothelenthieusoluongsieunhanh"],"330":["Instagram","Theo dõi Instagram","Theo dõi từ Việt Nam","Tài khoản nuôi lâu năm. Tốc độ chậm.","tangtheodoiinstagramtainguyenchatluongcaonuoitaikhoankhalaucham"],"331":["TikTok","Lượt thích","Lượt thích từ Việt Nam","Nguồn tài khoản nuôi lâu năm.","tangluotthatimvietnamtainguyennuoichatluongcaokhalaucham"],"332":["Telegram","Thành viên kênh và nhóm","Thành viên Trung Quốc","Nguồn tài khoản Trung Quốc.","tangluotthamgianhomkenhtelegramchinatainguyennuoichatluongkhaonnhanh"],"335":["TikTok","Theo dõi","Theo dõi toàn cầu · Gói phổ thông","Nguồn tài khoản có thể bị khóa, số lượng có thể giảm.","tangluottheodoisieuredulieutoancautainguyendangdiecamsieunhanh"],"342":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage có ảnh đại diện","Nguồn Fanpage có ảnh đại diện.","tangtheodoifacebookvietnamtainguyendepcoavatardepchatluongcaodangfanpagenhanh"],"343":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage tiêu chuẩn","Nguồn Fanpage nuôi. Tốc độ nhanh.","tangtheodoifacebookvietnamtainguyennuoikhatotdangfanpagenhanh"],"344":["Facebook","Theo dõi Việt Nam","Theo dõi Việt Nam · Fanpage nâng cao","Nguồn Fanpage nuôi. Tốc độ nhanh.","tangtheodoifacebookvietnamtainguyennuoitraubodangfanpagenhanh"],"345":["TikTok","Lượt xem video","Lượt xem toàn cầu · Gói nhanh","Nguồn tài khoản nuôi.","tangluotxemvideosieusinsodulieutoancautainguyennuoitraubokhachatluongnhanh"],"347":["TikTok","Điểm nhấp tay","Điểm nhấp tay TikTok","Nguồn quốc tế.","tangdiemnhaptaytiktokdulieunguoidungnuocngoainhanh"],"349":["TikTok","Lượt xem video","Lượt xem toàn cầu · Gói tiết kiệm","Tài khoản chất lượng thấp, tỷ lệ giảm cao.","tangluotxemvideosieuredulieutoancautaikhoannguoidungchatluongthaptilegiamcaosieunhanh"],"350":["Facebook","Theo dõi ẩn","Theo dõi ẩn từ Việt Nam","Chỉ hiển thị số lượng.","giamgiatangtheodoifacebookdulieunguoidunganvietnamchihiensoluongnhanh"],"351":["Facebook","Thành viên nhóm","Thành viên toàn cầu · Gói tiêu chuẩn","Nguồn tài khoản nuôi. Tốc độ chậm.","tangthanhviennhomfacebookdulieutoancautainguyennuoikhatotcham"],"352":["Facebook","Thành viên nhóm","Thành viên từ Việt Nam","Nguồn tài khoản Việt Nam. Tốc độ nhanh.","tangthamgianhomfacebookvietnamtainguyennguoidungchatluongcaosieunhanh"]};
 const giaCodes={225:480,150:481,177:482,351:503,278:509,163:508,167:507,100:510,280:513,194:520,156:521,157:522,301:525,303:526,302:527,330:529};
@@ -1635,69 +1721,82 @@ function giaPlatform(value){
  if(exact)return exact;
  return [['facebook','Facebook'],['tiktok','TikTok'],['toptop','TikTok'],['instagram','Instagram'],['intasgram','Instagram'],['threads','Threads'],['telegram','Telegram'],['youtube','YouTube'],['twitter','X'],['roblox','Roblox'],['shopee','Shopee']].find(([key])=>normal.includes(key))?.[1]||'';
 }
-function giaDescribe(r,platform){
- const tip=giaTitles[r.id],text=giaClean(r.name),parts=text.split('|').map(x=>x.trim()).filter(Boolean);
- const match=giaMatch(r,platform);
- const group=giaClean(r.category);
- const reaction=[119,120,121,122,123,124,125,270,271,272,273,274,275].includes(r.id);
- const category=(group&&(!match||reaction)?group:match?tip[1]:group||parts[0]?.replace(/^sv\d+\s*/i,'')||'Dịch vụ khác').slice(0,100);
- let name=match?tip[2]:(parts[0]||'').replace(/^sv\d+\s*/i,'');
- if(match&&reaction)name+=' · '+tip[3];
- const notice=match&&!reaction?tip[3]:parts.slice(1).filter(x=>!/^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(x)).join(' · ');
- return {category,name:name.slice(0,145),notice:notice.slice(0,250)};
+function giaDescribe(r,platform,prior){
+ const tip=giaTitles[r.id],parts=giaClean(r.name).split('|').map(x=>x.trim()).filter(Boolean);
+ const head=parts.shift()||'',sv=Number(head.match(/^sv\s*(\d+)\b/i)?.[1])||0;
+ const main=head.replace(/^sv\s*\d+\s*(?:[-.:]\s*)?/i,'')||head;
+ const sections=giaClean(r.category).split('|').map(x=>x.trim()).filter(Boolean);
+ if(sections.length>1&&giaPlatform(sections[0])===platform)sections.shift();
+ let group=sections.join(' | ')||prior?.category||(giaMatch(r,platform)&&tip[1])||main;
+ const flat=plain(group);
+ if(platform==='Facebook'&&(/(?:cam xuc|reaction|like)\b.*\b(?:an|hidden)\b/.test(flat)||
+     /^(?:[a-z]*\s+)?(?:like|haha|love|thuong|wow|gian|buon|ngac nhien)\b/.test(plain(main))&&/\b(?:du lieu an nguoi dung|cam xuc an)\b/.test(plain(r.name))))group='Cảm Xúc Ẩn';
+ const notice=[main.slice(145),...parts].filter(Boolean).join(' | ');
+ return {category:group.slice(0,100),name:[main,...parts].join(' | ').slice(0,145),sv,notice:notice.slice(0,250)};
 }
 async function giaRead(){
  const result=await adminDvs('giamxhCatalog',{});
  if(!Array.isArray(result.rows)||!result.rows.length||!['VND','USD'].includes(result.currency))fail('Chưa nhận được danh mục. Kiểm tra bản triển khai DonHang.gs.');
  return {currency:result.currency,rows:result.rows};
 }
+// Each provider code has one stable local owner, including links configured before the first import.
 function giaPrepare(doc,source){
- const p=panelOf(doc),sync=p.giaSync||{},old=sync.codes||{};
- const sales=p.sales||{},owner=new Map(),taken=new Set();
+ const p=panelOf(doc),old=p.giaSync?.codes||{},sales=p.sales||{},owners=new Map(),taken=new Set();
+ const items=new Map(panelRows(doc).map(s=>[s.id,s]));
  for(const map of [sales,p.items,p.labels,p.price4,p.paused])for(const id of Object.keys(map||{}))taken.add(+id);
- for(const item of builtInServices)taken.add(item.id);
- for(const [key,sale] of Object.entries(sales)){
-   if(sale.enabled===true&&sale.provider==='dvsmm'&&isPrice(sale.providerId)&&+old[sale.providerId]!==+key)owner.set(sale.providerId,+key);
+ for(const t of builtInServices)taken.add(t.id);
+ for(const id of Object.values(old))taken.add(+id);
+ for(const [id,sale] of Object.entries(sales)){
+   if(sale.provider!=='dvsmm'||!isPrice(sale.providerId))continue;
+   if(!owners.has(sale.providerId))owners.set(sale.providerId,[]);
+   owners.get(sale.providerId).push(+id);
  }
  let fallback=100000;
- const reserved=new Set(Object.values(old).map(Number));
- for(const id of reserved)taken.add(id);
- const batch=[];
+ const available=new Set(),batch=[],used=new Set();
  for(const r of source.rows){
-   const previous=old[r.id],manual=owner.get(r.id);
-   const useFixed=manual||previous&&p.giaEdited?.[previous]===true;
-   let id=manual||previous;
-   const name=giaClean(r.name).split('|')[0];
-   const net=giaPlatform(r.platform)||giaPlatform(r.category)||giaPlatform(name)||p.items?.[previous]?.platform||'';
+   if(!isPrice(r.id)||available.has(r.id))fail('Danh mục có mã nguồn trùng hoặc không hợp lệ. Chưa lưu thay đổi.');
+   available.add(r.id);
+   const links=owners.get(r.id)||[];
+   // A retired or remapped code must never overwrite a machine now owned by another service.
+   const previous=links[0]||(+old[r.id]&&!sales[old[r.id]]?.providerId?+old[r.id]:0);
+   const prior=items.get(previous),name=giaClean(r.name).split('|')[0];
+   const net=giaPlatform(r.platform)||giaPlatform(r.category)||giaPlatform(name)||prior?.platform||'';
    const known=giaMatch(r,net);
+   let id=previous;
    if(!id){
      const wanted=known&&giaCodes[r.id];
-     if(wanted&&!reserved.has(wanted)&&!p.items?.[wanted]&&!p.labels?.[wanted]&&!p.price4?.[wanted]&&!sales[wanted])id=wanted;
+     if(wanted&&!p.items?.[wanted]&&!p.labels?.[wanted]&&!p.price4?.[wanted]&&!sales[wanted]&&
+        !Object.values(old).includes(wanted)&&!used.has(wanted))id=wanted;
      else if(!taken.has(r.id))id=r.id;
      else {while(taken.has(fallback))fallback++;id=fallback++}
    }
-   taken.add(id);reserved.add(id);
-   const prev=sales[id];
-   const changed=Boolean(previous&&prev?.remoteName&&(giaKey(prev.remoteName)!==giaKey(r.name)||prev.remotePlatform!==r.platform||p.items?.[previous]?.platform!==net||!!prev.comments!==(r.type==='Custom Comments')));
+   if(used.has(id))fail('Có hai mã nguồn cùng trỏ tới máy chủ #'+id+'. Kiểm tra liên kết trước khi lưu.');
+   used.add(id);taken.add(id);
+   const prev=sales[id],fixed=links.length>1||!!(previous&&prev?.enabled===false);
+   const changed=Boolean(previous&&prev?.remoteName&&(giaKey(prev.remoteName)!==giaKey(r.name)||
+     prev.remotePlatform!==r.platform||prior?.platform!==net||!!prev.comments!==(r.type==='Custom Comments')));
    const cautious=changed||(!known&&!previous)||!net||(!previous&&!!r.platform&&!giaPlatform(r.platform));
-   batch.push({r,id,fixed:!!useFixed,net,changed,cautious,manual:!!manual,
-     selected:!r.reason&&!useFixed&&!cautious&&p.paused?.[id]!==true&&(!previous||prev?.enabled===true)});
+   const paused=p.paused?.[id]===true;
+   const retain=previous&&isPrice(prev?.price4)?prev.price4:0;
+   batch.push({r,id,net,fixed,conflict:links.length>1,changed,cautious,paused,retain,prior,
+     selected:!r.reason&&!fixed&&!cautious&&!paused&&(!previous||prev?.enabled===true)});
  }
- const available=new Set(source.rows.map(r=>r.id));
- const gone=Object.entries(old).filter(([key,id])=>!available.has(+key)&&!p.giaEdited?.[id]&&sales[id]?.enabled);
+ const gone=Array.from(owners.entries()).filter(([key])=>!available.has(key)).flatMap(([key,ids])=>ids.map(id=>[key,id]));
  return {batch,gone};
 }
 function giaQuote(row,cfg){
  const source=row.r,price=source.rate*cfg.fx/cfg.rateUnit;
- const price4=Math.ceil(price*(100+cfg.percent)*100-1e-7);
+ const keep=cfg.keepPrices&&!!row.retain;
+ const price4=keep?row.retain:Math.ceil(price*(100+cfg.percent)*100-1e-7);
  let reason=source.reason;
  if(!reason&&(!isPrice(price4)||price<=0||!Number.isSafeInteger(price4*source.max)))reason='Giá hoặc giới hạn quá lớn';
  if(!reason&&!row.net)reason='Chọn nền tảng';
- return {price,price4,reason};
+ const below=!reason&&price4/10000+1e-10<price;
+ return {price,price4,reason,keep,below};
 }
 function giaConfig(form,currency){
  const f=form.elements;
- return {currency,percent:f.giaPercentage.valueAsNumber,fx:f.giaFx.valueAsNumber,rateUnit:+f.giaUnits.value};
+ return {currency,keepPrices:f.keepPrices.checked,percent:f.giaPercentage.valueAsNumber,fx:f.giaFx.valueAsNumber,rateUnit:+f.giaUnits.value};
 }
 async function openGia(){
  if(busy||!session)return;
@@ -1709,6 +1808,11 @@ async function openGia(){
  if(!loading.isConnected||!dialog.open||session!==s)return;
  const {batch,gone}=giaPrepare(doc,fresh),p=panelOf(doc),saved=p.giaSync||{},usd=fresh.currency==='USD';
  const fields=`<div class="gia-top"><b>${batch.length} dịch vụ từ GIAMXH</b><span>Giá nguồn · ${esc(fresh.currency)}</span></div>
+<div class="sync-policy">
+<strong>Đồng bộ toàn bộ danh mục</strong>
+<span>Lấy tên, nhóm và giới hạn từ GIAMXH cho cả các mã đã liên kết thủ công. Giữ mã web và lịch sử đơn. Các gói bạn tắt vẫn được bỏ chọn.</span>
+${checkField('Giữ giá bán hiện tại của các máy chủ đã liên kết','keepPrices',true,false)}
+</div>
 <div class="gia-grid">
 ${number('Cộng vào giá vốn (%)','giaPercentage',saved.percent??25,0,1000,.01)}
 ${number('Tỷ giá sang VNĐ','giaFx',usd?(saved.currency==='USD'?saved.fx:25000):1,.000001,1e9,.000001)}
@@ -1720,7 +1824,7 @@ ${choice('Giá nguồn áp dụng cho','giaUnits',{'1':'1 lượt','1000':'1.000
 <button type="button" data-gia-bulk="on">Chọn hợp lệ</button><button type="button" data-gia-bulk="off">Bỏ chọn</button></div>
 <div class="gia-summary" role="status"></div>
 <div class="gia-table"><div class="gia-head"><span></span><span>Dịch vụ</span><span>Nền tảng · Giới hạn</span><span>Vốn / lượt</span><span>Bán / lượt</span></div><div class="gia-rows"></div></div>
-<small class="gia-info">Bộ lọc chỉ giới hạn các dòng hiển thị và thao tác chọn nhanh. Khi lưu, toàn bộ danh mục được áp dụng. Dòng bỏ chọn sẽ ở chế độ bảo trì. Dòng cần đối chiếu phải được chọn riêng. Các cấu hình bạn đã chỉnh tay được giữ lại. Mẫu cũ chưa chỉnh sẽ ẩn.</small>
+<small class="gia-info">Bộ lọc chỉ giới hạn các dòng hiển thị và thao tác chọn nhanh. Khi lưu, toàn bộ danh mục được áp dụng. Dòng bỏ chọn sẽ ở chế độ bảo trì. Dòng cần đối chiếu phải được chọn riêng. Mã trùng hoặc đã ngắt kết nối được giữ riêng. Nếu giá thấp hơn vốn, gói sẽ chuyển sang bảo trì. Đơn vị giá và tỷ giá áp dụng cho toàn bộ mã đồng bộ.</small>
 ${checkField('Tôi đã kiểm tra dịch vụ, đơn vị giá và tỷ giá. Cho phép gửi đơn thật với các dòng đã chọn.','giaAck',false,true)}
 `;
  const form=popup('Đồng bộ GIAMXH',fields,'Áp dụng danh mục',v=>{
@@ -1728,47 +1832,51 @@ ${checkField('Tôi đã kiểm tra dịch vụ, đơn vị giá và tỷ giá. C
    if(!v.giaAck||!Number.isFinite(cfg.percent)||cfg.percent<0||cfg.percent>1000||!Number.isFinite(cfg.fx)||cfg.fx<=0||![1,1000].includes(cfg.rateUnit))fail('Kiểm tra giá và xác nhận danh mục.');
    const plan=batch.map(row=>({...row,...giaQuote(row,cfg)}));
    if(!plan.some(row=>!row.fixed&&!row.reason)&&!gone.length&&!saved.codes)fail('Chưa có dịch vụ hợp lệ để áp dụng.');
-   if(plan.some(row=>row.selected&&(row.fixed||row.reason)))fail('Kiểm tra những dịch vụ được chọn.');
+   if(plan.some(row=>row.selected&&(row.fixed||row.reason||row.below)))fail('Kiểm tra những dịch vụ được chọn.');
    const n=plan.filter(x=>x.selected).length;
-   if(!confirm('Áp dụng danh mục và mở bán '+n+' dịch vụ tự động?\nDòng hợp lệ bỏ chọn sẽ ở trạng thái Bảo trì. '+gone.length+' mã đã biến mất sẽ tạm dừng. Các dịch vụ chỉnh tay được giữ riêng.'))fail('Chưa lưu thay đổi.');
+   if(!confirm('Lấy tên, nhóm và giới hạn từ GIAMXH cho cả mã liên kết thủ công. '+(cfg.keepPrices?'Giữ giá bán hiện tại.':'Tính lại toàn bộ giá bán.')+'\nÁp dụng danh mục và mở bán '+n+' dịch vụ tự động?\nDòng hợp lệ bỏ chọn sẽ ở trạng thái Bảo trì. '+gone.length+' mã đã biến mất sẽ tạm dừng. Các dịch vụ chỉnh tay được giữ riêng.'))fail('Chưa lưu thay đổi.');
    return {action:'giaSync',cfg,plan,gone,before:giaStable(p),expected:giaStable(fresh),reason:'Đồng bộ GIAMXH theo danh mục đã đối chiếu'};
  });
  dialog.classList.add('wide');form.classList.add('gia-form');
  const f=form.elements,box=form.querySelector('.gia-rows'),summary=form.querySelector('.gia-summary');
  f.giaFx.readOnly=!usd;
  f.giaUnits.value=String(saved.rateUnit||1000);
- const stateOf=row=>row.fixed?'fixed':row.selected?'on':row.cautious||giaQuote(row,giaConfig(form,fresh.currency)).reason?'review':'off';
+ const stateOf=row=>row.fixed?'fixed':row.selected?'on':row.cautious||giaQuote(row,giaConfig(form,fresh.currency)).below||giaQuote(row,giaConfig(form,fresh.currency)).reason?'review':'off';
  const current=()=>batch.filter(row=>{
    if(f.giaState.value&&stateOf(row)!==f.giaState.value)return false;
-   const str=plain([row.net,row.r.id,row.id,giaClean(row.r.name),row.r.category,giaDescribe(row.r,row.net).name].join(' '));
+   const info=giaDescribe(row.r,row.net,row.prior);
+   const str=plain([row.net,row.r.id,row.id,giaClean(row.r.name),row.r.category,info.name,info.category,menuOrder.label({...info,platform:row.net})].join(' '));
    return str.includes(plain(f.giaFind.value.trim().replace(/^#/,'')))&&(!f.giaPlatform.value||f.giaPlatform.value===row.net);
  });
  function paint(reset=true){
-   const cfg=giaConfig(form,fresh.currency),rows=current();
+   const cfg=giaConfig(form,fresh.currency);
+   const rows=menuOrder.sort(current(),doc,row=>({
+     id:row.id,platform:row.net,remoteName:row.r.name,...giaDescribe(row.r,row.net,row.prior)
+   }));
    if(reset){f.giaAck.checked=false;form.querySelector('.error').textContent=''}
    let count=0,skip=0,fixed=0,review=0;
    batch.forEach(row=>{
      const q=giaQuote(row,cfg);
      if(row.fixed)fixed++;
-     else if(q.reason){skip++;row.selected=false}
+     else if(q.reason||q.below){skip++;row.selected=false}
      else if(row.selected)count++;
      else if(row.cautious)review++;
    });
    summary.textContent=count+' mở bán · '+(batch.length-count-skip-fixed-review)+' bảo trì · '+(skip+review)+' cần kiểm tra · '+fixed+' giữ riêng'+(gone.length?' · '+gone.length+' ngừng cung cấp':'');
    box.innerHTML=rows.map(row=>{
-     const {r,id,net}=row,info=giaDescribe(r,net),q=giaQuote(row,cfg);
-     const blocked=!!q.reason||row.fixed;
-     const label=row.fixed?'Giữ chỉnh sửa riêng':q.reason|| (row.selected?'Mở bán':row.cautious?'Cần đối chiếu':'Bảo trì');
+     const {r,id,net}=row,info=giaDescribe(r,net,row.prior),q=giaQuote(row,cfg);
+     const blocked=!!q.reason||q.below||row.fixed;
+     const label=row.conflict?'Trùng mã liên kết':row.fixed?'Đã ngắt kết nối':q.below?'Giá dưới vốn':q.reason|| (row.selected?'Mở bán':row.cautious?'Cần đối chiếu':'Bảo trì');
      const input='<input type="checkbox" aria-label="Mở bán mã '+r.id+'" data-gia="'+r.id+'" '+(row.selected?'checked':'')+' '+(blocked?'disabled':'')+'>';
      const netField=(!row.fixed&&!r.reason&&!giaPlatform(r.platform))?'<select data-choose="'+r.id+'" aria-label="Nền tảng mã '+r.id+'">'+opt('','Chọn nền tảng',net)+shopPlatforms.map(t=>opt(t,t,net)).join('')+'</select>':esc(net||r.platform||'—');
-     return '<div class="gia-row">'+input+'<div class="gia-desc"><b>'+esc(info.name||'Thiếu tên')+'</b><small>GIAMXH #'+r.id+' → Web #'+id+' · '+esc(info.category)+'</small><details><summary>Thông tin nguồn</summary>'+esc(giaClean(r.name))+'<br>'+esc(r.type)+' · '+esc(info.notice)+'</details></div>'+
+     return '<div class="gia-row">'+input+'<div class="gia-desc"><b>'+esc(info.name||'Thiếu tên')+'</b><small>GIAMXH #'+r.id+' → Web #'+id+' · '+esc(menuOrder.label({...info,platform:net}))+'</small><details><summary>Thông tin nguồn</summary>'+esc(giaClean(r.name))+'<br>'+esc(r.type)+' · '+esc(info.notice)+'</details></div>'+
      '<div class="gia-net">'+netField+'<small>'+num(r.min)+' – '+num(r.max)+'</small></div>'+
      '<div class="gia-val"><small>'+giaNum(r.rate)+' '+esc(cfg.currency)+'</small>'+(q.price>0&&Number.isFinite(q.price)?giaNum(q.price)+' đ':'—')+'</div>'+
-     '<div class="gia-end"><b>'+(blocked?'—':giaNum(q.price4/10000)+' đ')+'</b><small class="'+(row.selected?'gia-good':'gia-warn')+'">'+esc(label)+'</small></div></div>';
+     '<div class="gia-end"><b>'+(row.fixed||q.reason?'—':giaNum(q.price4/10000)+' đ'+(q.keep?' · Giữ giá':''))+'</b><small class="'+(row.selected?'gia-good':'gia-warn')+'">'+esc(label)+'</small></div></div>';
    }).join('')||'<p>Không có dịch vụ trùng với bộ lọc.</p>';
  }
  f.giaFind.oninput=f.giaPlatform.onchange=f.giaState.onchange=()=>{paint(false);box.scrollTop=0};
- f.giaFx.oninput=f.giaPercentage.oninput=f.giaUnits.onchange=()=>paint();
+ f.keepPrices.onchange=f.giaFx.oninput=f.giaPercentage.oninput=f.giaUnits.onchange=()=>paint();
  box.onchange=e=>{
    const el=e.target,row=batch.find(t=>t.r.id===Number(el.dataset.gia||el.dataset.choose));if(!row)return;
    if(el.dataset.choose){row.net=el.value;row.selected=false;row.cautious=true}
@@ -1777,7 +1885,7 @@ ${checkField('Tôi đã kiểm tra dịch vụ, đơn vị giá và tỷ giá. C
  };
  for(const btn of form.querySelectorAll('[data-gia-bulk]'))btn.onclick=()=>{
    const cfg=giaConfig(form,fresh.currency);
-   for(const row of current())if(!row.fixed&&!giaQuote(row,cfg).reason&&(!row.cautious||btn.dataset.giaBulk==='off'))row.selected=btn.dataset.giaBulk==='on';
+   for(const row of current())if(!row.fixed&&!giaQuote(row,cfg).reason&&!giaQuote(row,cfg).below&&(!(row.cautious||row.paused)||btn.dataset.giaBulk==='off'))row.selected=btn.dataset.giaBulk==='on';
    paint();
  };
  paint();
@@ -1802,16 +1910,30 @@ async function saveGia(tx,ref,record,r){
    if(row.fixed)continue;
    if(row.reason){if(!t.hold)suspend(codes[t.id]);skipped++;continue}
    if(!shopPlatforms.includes(net)||!isPrice(row.price4)||!isPrice(t.min)||!isPrice(t.max)||t.min>t.max)fail('Dữ liệu nguồn không hợp lệ.');
-   if(p.items[id]&&codes[t.id]!==id)stale();
-   const info=giaDescribe(t,net);
+   if(p.items[id]&&codes[t.id]!==id&&p.sales[id]?.providerId!==t.id)stale();
+   for(const [prev,local] of Object.entries(codes))if(+local===id&&+prev!==t.id)delete codes[prev];
+   const info=giaDescribe(t,net,row.prior);
    if(!info.name||!info.category)fail('Thiếu tên hoặc nhóm dịch vụ. Kiểm tra mã '+t.id);
    const item={...info,id,platform:net,comments:t.type==='Custom Comments',min:t.min,max:t.max,price4:row.price4};
+   if(p.labels)delete p.labels[id];
+   if(p.giaEdited)delete p.giaEdited[id];
    p.items[id]=item;p.price4[id]=item.price4;p.paused[id]=!row.selected;codes[t.id]=id;
+   const oldSale=p.sales[id];
    configureSales(p,item,{accept:true,mapping:{provider:'dvsmm',providerId:t.id,remoteName:t.name,remotePlatform:t.platform,
      currency:r.cfg.currency,rateUnit:r.cfg.rateUnit,fx:r.cfg.fx,min:t.min,max:t.max}});
+   // Keep approved schedules valid when an identical catalog is applied again.
+   if(oldSale?.version&&giaStable({...oldSale,version:''})===giaStable({...p.sales[id],version:''}))p.sales[id].version=oldSale.version;
    if(row.selected)sales++;else held++;
  }
- p.giaSync={...r.cfg,codes,updatedAt:Date.now(),version:crypto.randomUUID()};
+ // Keep known groups even when every server has been withdrawn or is unavailable.
+ const groups=new Map();
+ for(const pair of p.giaSync?.groups||[])if(pair?.platform&&pair?.category)groups.set(pair.platform+'|'+plain(pair.category),pair);
+ for(const row of r.plan){
+   if(!shopPlatforms.includes(row.net)||!row.r.category)continue;
+   const {category}=giaDescribe(row.r,row.net,row.prior);
+   if(category)groups.set(row.net+'|'+plain(category),{platform:row.net,category});
+ }
+ p.giaSync={...r.cfg,codes,groups:[...groups.values()],updatedAt:Date.now(),version:crypto.randomUUID()};
  if(new TextEncoder().encode(JSON.stringify({...doc,platforms:{...doc.platforms,spPanel:p}})).length>810000)fail('Danh mục quá lớn cho một tài liệu Firestore. Chưa lưu thay đổi.');
  tx.set(key,{platforms:{spPanel:p}},{mergeFields:['platforms.spPanel']});
  record('Danh mục GIAMXH',Object.keys(panelOf(doc).giaSync?.codes||{}).length+' mã đã nhập',
@@ -1821,16 +1943,16 @@ async function saveGia(tx,ref,record,r){
 
 function panelRows(doc){
  const list=[...shopServices(doc).reverse(),...builtInServices.filter(x=>shopTemplate(doc,x))];
- if(panelOf(doc).giaSync)list.sort(byShopPlatform);
  const rows=list.map(s=>{
    const override=panelOf(doc).price4?.[s.id];
    const price4=isPrice(override)?override:s.price4;
    const sale=panelOf(doc).sales?.[s.id];
+   const missingLink=!!panelOf(doc).giaSync&&s.category==='Cảm Xúc Ẩn'&&!sale?.enabled;
    const giaHold=sale?.enabled===true&&sale.provider==='dvsmm'&&doc.giaMaintenance?.['p'+sale.providerId]||'';
-   return {...s,...machineText(doc,s),giaHold,price4,price:price4/10000,active:!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
+   return {...s,...machineText(doc,s),giaHold,price4,price:price4/10000,missingLink,active:!missingLink&&!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
      providerId:sale?.providerId||0,currency:sale?.currency||'',rateUnit:sale?.rateUnit||0,fx:sale?.fx||0,version:sale?.version||''};
  });
- return rows;
+ return menuOrder.sort(rows,doc);
 }
 const stockControl=(kind,id,on,label)=>{
  const states=kind==='pack'?stockOpts:serviceOpts;
@@ -1838,6 +1960,7 @@ const stockControl=(kind,id,on,label)=>{
    Object.entries(states).map(([k,t])=>opt(k,t,on?'on':'off')).join('')+'</select>';
 };
 function serviceSwitch(row){
+ if(row.missingLink)return badge('Bảo trì · Chưa liên kết','orange');
  const select=stockControl('service',row.id,row.active,'máy chủ '+row.id);
  if(!row.giaHold)return select;
  const why=({missing:'Mã tạm vắng',invalid:'Giá hoặc giới hạn lỗi'})[row.giaHold]||'GIAMXH';

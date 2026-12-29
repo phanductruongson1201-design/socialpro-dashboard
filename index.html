@@ -1013,11 +1013,11 @@ body:has(.modal-overlay.open){overflow:hidden}
 #prodModal button:disabled,.is-sold .product-btn{cursor:not-allowed;opacity:.66}
 .is-sold .product-btn,#pm-order:disabled{background:#758298!important;color:white}
 #prodModal .order-box,#prodModal .modal-body>*{min-width:0;overflow-wrap:anywhere}
-#shop-contact{border:0;border-radius:20px;margin:auto;width:min(400px,92vw);padding:24px;background:var(--bg);color:var(--text)}
-#shop-contact::backdrop{background:rgb(9 22 47/.54);backdrop-filter:blur(3px)}
-#shop-contact p{font-size:14px;line-height:1.65;color:var(--text2);margin:12px 0;overflow-wrap:anywhere}
-#shop-contact a{border-radius:11px;display:flex;gap:9px;align-items:center;padding:14px;background:var(--bg3);color:var(--accent);font-size:14px;margin:9px 0;text-decoration:none}
-#shop-contact button{width:100%;margin-top:14px}
+#pm-note{font-style:normal;background:rgba(37,99,235,.08);color:var(--text2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+#pm-order{border-radius:24px;padding:14px;font-weight:700}
+#pm-order:enabled{background:#2563eb;color:white}
+#pm-order:enabled:hover{background:#174ec9}
+
 #sp-pricelist .maintenance{font-size:12px;color:#bc4b25;font-weight:600;white-space:nowrap}
 #panel .sp-group-paused{margin-left:auto;color:#b76224;font-size:11px;font-weight:650}
 @media(max-width:520px){#prodModal .modal-body{display:flex;flex-direction:column}#pm-packages .pkg-card{padding:12px}#pm-packages{max-height:35vh}#panel .products-grid{grid-template-columns:minmax(0,1fr)}}
@@ -1234,6 +1234,35 @@ body:has(#bulk[open]){overflow:hidden}
 #panel .sp-brand a.logo{width:min(222px,86%);min-height:48px}
 @media(max-width:900px){.top a.logo{width:167px}}
 @media(max-width:767px){.top a.logo{width:clamp(136px,48vw,188px)}}
+</style>
+<style>
+#panel #sp-order .plan-toggle{width:100%;cursor:pointer;font-weight:550;display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:var(--card);padding:14px 15px;border-radius:13px;box-shadow:0 2px 5px #0b204009}
+#panel #sp-order .plan-toggle input{width:19px;height:19px;padding:0;margin:0;flex:0 0 19px;border:1px solid #2765ed;background:transparent}
+#panel #sp-order .plan-toggle input:checked{background:#2563eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;box-shadow:none}
+#panel #sp-order .plan-toggle:has(input:disabled){opacity:.55;cursor:not-allowed}
+#panel .plan-fields{min-width:0;padding:15px;border:1px solid #c6d9ff;border-radius:15px;background:rgba(51,99,231,.055)}
+#panel .plan-fields:not([hidden]){display:grid;gap:8px}
+#panel #sp-order .plan-fields .sp-field{padding:0;border:0;background:none;box-shadow:none;min-width:0}
+#panel #sp-order .plan-fields input{display:block;min-width:0;width:100%;max-width:100%;font-weight:400;margin-top:6px;min-height:44px}
+#panel .plan-fields small{font-size:14px;line-height:1.55;color:var(--text2);font-weight:400}
+#panel .plan-line{overflow-wrap:anywhere;white-space:normal;max-width:300px;min-width:160px}
+#panel .plan-line small{display:block;margin-top:5px}
+.dark #panel .plan-fields{border-color:#304878;background:#12203b}
+@media(max-width:470px){#panel #sp-order .plan-fields{padding:12px}#panel #sp-order .plan-fields label{font-size:13px}#panel .plan-fields small{font-size:13px}}
+</style>
+<style>
+#panel #sp-nav button[aria-current=page] .sp-group-paused{color:#fff;background:#0b359c;padding:3px 6px;border-radius:6px}
+#panel .sp-group-paused{white-space:nowrap}
+.dark #panel .sp-group-paused{color:#ffcd91}
+#panel #sp-order .empty-hold{display:grid;gap:6px;background:#fff8ea;border:1px solid #ffdf9f;padding:14px 16px;color:#844505;font-size:14px}
+#panel #sp-order .empty-hold b{font-size:15px;color:inherit}
+.dark #panel #sp-order .empty-hold{background:#302614;border-color:#70451e;color:#ffda9f}
+#panel #sp-purchase #sp-order .plan-fields input{border:1px solid var(--border);border-radius:10px}
+#panel #sp-purchase #sp-order .plan-fields input:focus{border-color:var(--accent)}
+#panel #sp-purchase #sp-order:has(.plan-fields:not([hidden])){gap:20px}
+#panel #sp-purchase #sp-order .plan-toggle+.plan-fields{margin-top:-5px}
+#panel .sp-btn#sp-submit:disabled{cursor:not-allowed}
+@media(max-width:520px){#prodModal #pm-packages{max-height:31dvh}#prodModal #pm-note{font-size:13px;line-height:1.45}}
 </style>
 </head>
 <body>
@@ -1985,16 +2014,12 @@ SOFTWARE.
       <div class="modal-info">
         <div class="order-box">
           <div class="order-title">Thông tin đơn hàng</div>
-          <div class="order-note" id="pm-note">Vui Lòng Nhập Gmail...</div>
-          <div class="form-group" style="margin-top:0">
-            <textarea class="form-input" id="pm-input" placeholder="Nhập thông tin tại đây..." style="min-height:120px"></textarea>
-          </div>
-          <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4">Thông tin này sẽ được gửi cho Admin để xử lý đơn hàng của bạn.</div>
+          <div class="order-note" id="pm-note" role="status"></div>
           <div class="total-row">
             <span>Tổng cộng:</span>
             <span class="total-price" id="pm-total">0đ</span>
           </div>
-          <button id="pm-order" type="button" class="submit-btn" style="background:#61baf4;border-radius:24px;padding:14px" onclick="submitGeneric(this)"><i class="fas fa-shopping-cart"></i> Đặt hàng ngay</button>
+          <button id="pm-order" type="button" class="submit-btn" onclick="submitGeneric(this)">Mua ngay</button>
         </div>
       </div>
     </div>
@@ -2051,7 +2076,7 @@ SOFTWARE.
 </div>
 
 
-<dialog id="shop-contact" aria-labelledby="contact-label"><h2 id="contact-label">Liên hệ đặt mua</h2><p></p><div class="shop-links"></div><form method="dialog"><button class="btn btn-primary">Đóng</button></form></dialog>
+
 <div id="global-alert" role="status" hidden></div>
 <dialog id="order-notice" class="sp-notice" aria-labelledby="order-title" aria-describedby="order-detail">
   <div class="notice-mark" aria-hidden="true">
@@ -2241,26 +2266,21 @@ window.renderProducts = function(){
      </div></div>`;
   }).join('');
 };
-let selectedProdPackagePrice=0;
 const selectedProduct=()=>window.globalProducts?.find((p,i)=>(p.index??i)===window.productIndex);
 function selectShopPackage(j){
   const p=selectedProduct();
   const k=p?.packages.find((v,i)=>(v.index??i)===j&&v.inStock!==false);
   window.packageIndex=k?j:-1;
-  selectedProdPackagePrice=k?k.price:0;
   document.querySelectorAll('#pm-packages .pkg-card').forEach(node=>{
     const selected=!!k && Number(node.dataset.pkg)===j;
     node.classList.toggle('active',selected);
     node.setAttribute('aria-pressed',String(selected));
   });
-  const btn=$('pm-order'),contact=!!k&&(k.added||p.added||!window.shopOnline);
+  const btn=$('pm-order');
   $('pm-total').textContent=k?k.price.toLocaleString('vi-VN')+'đ':'—';
-  btn.textContent=!k?'Hết hàng':contact?'Liên hệ đặt mua':'Đặt hàng ngay';
+  btn.textContent=k?'Mua ngay':'Hết hàng';
   btn.disabled=!k;
-  $('pm-input').closest('.form-group').hidden=!k||contact;
-  $('pm-input').closest('.form-group').nextElementSibling.hidden=!k||contact;
-  $('pm-note').textContent=!k?'Gói này đã hết hàng. Vui lòng chọn sản phẩm khác.':contact?'Đặt qua Zalo hoặc Telegram của cửa hàng. Không gửi mật khẩu hoặc OTP.':
-    /YouTube|Canva/.test(p.name)?'Nhập email cần đăng ký. Không gửi mật khẩu hoặc OTP.':'Chỉ nhập email liên hệ. Không gửi mật khẩu hoặc OTP.';
+  $('pm-note').textContent=k?'Sau khi mua, gửi mã đơn cho Admin qua Zalo hoặc Telegram để nhận tài khoản. Không gửi mật khẩu hoặc OTP.':'Gói này đã hết hàng. Vui lòng chọn sản phẩm khác.';
 }
 window.openProdModal=function(idx,sync=false){
   if(!window.currentUserData)return openAuth('login');
@@ -2280,7 +2300,6 @@ window.openProdModal=function(idx,sync=false){
   const index=p.packages.findIndex((k,j)=>k.inStock!==false&&sync&&(k.index??j)===window.packageIndex);
   const slot=index>=0?index:p.packages.findIndex(k=>k.inStock!==false);
   selectShopPackage(p.packages[slot]?.index??slot);
-  if(!sync)$('pm-input').value='';
   $('prodModal').classList.add('open');
 };
 
@@ -2601,9 +2620,90 @@ function shopTemplate(doc,item){
  if(p.items?.[id])return false;
  return !p.giaSync||!!(p.labels?.[id]||p.price4?.[id]||p.sales?.[id]?.enabled);
 }
-function byShopPlatform(a,b){
- return shopPlatforms.indexOf(a.platform)-shopPlatforms.indexOf(b.platform)||
-    (a.id===480?-1:b.id===480?1:0)||a.category.localeCompare(b.category,'vi')||a.id-b.id;
+// The original menu defines the position of each group, including empty ones.
+// Normalize only for display. Never change a saved ID, category, price or provider link.
+function makeMenuOrder(template){
+  const groups=new Map(),positions=new Map(),serverSlots=new Map(),counts=new Map();
+  const normalize=v=>String(v||'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
+    .replace(/đ/g,'d').replace(/🇻🇳|ᴠɴ|viet\s*nam/g,'vn')
+    .replace(/[^a-z0-9]/g,'').replaceAll('intasgram','instagram');
+  const clean=s=>{
+    const raw=String(s.category||s.name||'').trim();
+    const [prefix,...rest]=raw.split('|');
+    const group=rest.length&&normalize(prefix)===normalize(s.platform)?rest.join('|').trim()||raw:raw;
+    if(s.platform==='Facebook'&&/cam xuc.*\ban\b/i.test(group.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return 'Cảm Xúc Ẩn';
+    // Some older Instagram imports used the same category for both regions.
+    if(s.platform==='Instagram'&&normalize(group)==='theodoiinstagram'&&
+      /(?:🇻🇳|ᴠɴ|việt nam|\bvn\b)/i.test(s.name||''))return 'Theo Dõi Instagram ᴠɴ';
+    return group;
+  };
+  const key=(platform,value)=>platform+'|'+normalize(value);
+  for(const s of template){
+    const k=key(s.platform,clean(s));
+    if(!positions.has(k)){
+      positions.set(k,positions.size);
+      groups.set(k,s.category);
+    }
+    const sv=(counts.get(k)||0)+1;
+    counts.set(k,sv);
+    if(!s.empty)serverSlots.set(s.id,{k,sv});
+  }
+  // Earlier imports used short labels and sometimes repeated the platform before "|".
+  for(const [platform,aliases] of Object.entries({
+    Facebook:{
+      'Theo Dõi Facebook ᴠɴ':['Theo dõi Việt Nam','Theo dõi VN'],
+      'Theo Dõi Ẩn':['Theo dõi Facebook ẩn'],
+      'Cảm Xúc Ẩn':['Cảm xúc Facebook ẩn','Cảm xúc ẩn Facebook','Cảm xúc ẩn FB','Cảm xúc FB ẩn'],
+      'Cảm Xúc Facebook ᴠɴ':['Cảm xúc Việt Nam'],
+      'Lượt Xem Video Reels':['Xem video Reels'],
+      'Lượt Xem Story Facebook':['Xem Story']
+    },
+    TikTok:{
+      'Theo Dõi Chậm ᴠɴ':['Theo dõi TikTok'],
+      'Tim Video Nhanh':['Tăng tim nhanh','Tăng tim video nhanh'],
+      'Tăng Tim Video ᴠɴ':['Lượt thích video'],
+      'Tăng Lượt Xem Video':['Lượt xem video'],
+      'Lượt Xem Xu Hướng 💸':['Xem video theo thời lượng']
+    },
+    Threads:{'Like Threads':['Lượt thích bài viết']},
+    Telegram:{'Thành Viên Kênh':['Thành viên kênh và nhóm']},
+    YouTube:{'Lượt Xem YouTube':['Lượt xem video'],'Like Youtube':['Lượt thích video'],'Đăng Ký Kênh':['Đăng ký kênh YouTube']},
+    X:{'Theo Dõi X / Twitter':['Theo dõi X','Theo dõi Twitter']}
+  })){
+    for(const [label,names] of Object.entries(aliases)){
+      for(const alias of names)groups.set(key(platform,alias),label);
+    }
+  }
+  function label(s){
+    const name=clean(s),k=key(s.platform,name);
+    return groups.get(k)||name;
+  }
+  function groupKey(s){
+    const name=clean(s),canonical=groups.get(key(s.platform,name));
+    return canonical?key(s.platform,canonical):s.platform+'|custom:'+name.normalize('NFC').toLocaleLowerCase('vi');
+  }
+  function serverNumber(s,sourceName){
+    const n=Number(String(sourceName||s.name||'').trim().match(/^sv\s*(\d+)\b/i)?.[1]);
+    if(Number.isSafeInteger(n)&&n>0)return n;
+    if(Number.isSafeInteger(s.sv)&&s.sv>0)return s.sv;
+    const slot=serverSlots.get(s.id);
+    return slot?.k===groupKey(s)?slot.sv:0;
+  }
+  function sort(rows,doc,project=row=>row){
+    const panel=panelOf(doc),sales=panel.sales||{};
+    const sorted=rows.map(row=>{
+      const s=project(row),k=groupKey(s),sale=sales[s.id];
+      const net=shopPlatforms.indexOf(s.platform);
+      return {row,net:net<0?shopPlatforms.length:net,k,rank:positions.get(k)??positions.size,
+        sv:serverNumber(s,s.remoteName||sale?.remoteName)||Number.MAX_SAFE_INTEGER,
+        paused:!!(s.maintenance||s.giaHold||s.active===false),
+        id:s.id};
+    });
+    sorted.sort((a,b)=>a.net-b.net||a.rank-b.rank||a.k.localeCompare(b.k,'vi')||
+      a.sv-b.sv||Number(a.paused)-Number(b.paused)||String(a.id).localeCompare(String(b.id),'vi',{numeric:true}));
+    return sorted.map(t=>t.row);
+  }
+  return {label,groupKey,serverNumber,sort};
 }
 function shopServices(doc){
   const entries=Object.entries(panelOf(doc).items||{}),result=[];
@@ -2611,13 +2711,14 @@ function shopServices(doc){
     if(!item||!isPrice(item.id)||String(item.id)!==key||!shopPlatforms.includes(item.platform)||
        !isPrice(item.min)||!isPrice(item.max)||item.min>item.max||!isPrice(item.price4)||
        ![item.name,item.category].every(t=>typeof t==='string'&&t.trim()))continue;
-    result.push({id:item.id,name:item.name.slice(0,145),category:item.category.slice(0,100),platform:item.platform,
+    result.push({id:item.id,sv:isPrice(item.sv)?item.sv:0,name:item.name.slice(0,145),category:item.category.slice(0,100),platform:item.platform,
       min:item.min,max:item.max,notice:String(item.notice||'').slice(0,250),comments:item.comments===true,
       price4:item.price4,price100:item.price4/100,rate:String(item.price4/10000),added:true});
   }
   return result;
 }
 function isPaused(doc,s){
+  if(s.empty)return true;
   const flag=panelOf(doc).paused?.[s.id];
   return typeof flag==='boolean'?flag:!!s.maintenance;
 }
@@ -2647,7 +2748,8 @@ function applyService(s,store=shopDoc){
   const sale=panelOf(store).sales?.[s.id];
   const spark=s.preview&&!s.empty&&sale?.enabled===true&&sale.provider==='dvsmm'&&panelOf(store).paused?.[s.id]===false?sale.version:'';
   const limits=spark?{min:sale.min,max:sale.max,reaction:false}:{};
-  return {...s,...adjust,...machineText(store,s),...limits,maintenance,spark,badges:(s.badges||[]).filter(v=>!/bảo trì/i.test(v))};
+  const sv=menuOrder.serverNumber(s,source?.remoteName);
+  return {...s,sv,...adjust,...machineText(store,s),...limits,maintenance,spark,badges:(s.badges||[]).filter(v=>!/bảo trì/i.test(v))};
 }
 function currentService(item,store){
  const find=rows=>rows.find(s=>String(s.id)===String(item.id));
@@ -2667,8 +2769,15 @@ async function customerDvs(action,data,owner){
  const reply=await response.json();
  if(!response.ok||reply.project!==firebaseConfig.projectId||reply.app!=='socialpro-accounts-spark-v1'||reply.shop!==2)throw Error('unconfirmed');
  if(reply.ok||reply.review||reply.refunded)return reply;
- if(action==='fbOrder'){
-   const failure={closed:'Dịch vụ đang bảo trì hoặc chưa có giá.',changed:'Dịch vụ đã thay đổi. Vui lòng kiểm tra lại.',balance:'Số dư không đủ.',denied:'Vui lòng đăng nhập lại.',invalid:'Chưa hỗ trợ đặt dịch vụ này. Hãy liên hệ Admin.'}[reply.code];
+ if(action==='planCreate'||action==='planList'||action==='planCancel'){
+   const failure={clock:'Lịch tự động chưa hoạt động. Vui lòng liên hệ Admin.',early:'Chọn giờ cách hiện tại ít nhất 1 phút.',
+     invalid:'Kiểm tra dữ liệu và cấu hình lịch chạy đơn.',denied:'Vui lòng đăng nhập lại.',balance:'Số dư không đủ cho đơn đầu tiên.',
+     changed:'Dịch vụ hoặc lịch đã thay đổi.',closed:'Dịch vụ đang bảo trì.'}[reply.code];
+   if(failure)throw Object.assign(new Error(failure),{code:'functions/failed-precondition'});
+   throw Error('unconfirmed');
+ }
+ if(action==='fbOrder'||action==='premiumOrder'){
+   const failure={closed:action==='premiumOrder'?'Gói đã hết hàng hoặc chưa có giá.':'Dịch vụ đang bảo trì hoặc chưa có giá.',changed:'Dịch vụ đã thay đổi. Vui lòng kiểm tra lại.',balance:'Số dư không đủ.',denied:'Vui lòng đăng nhập lại.',invalid:action==='premiumOrder'?'Cửa hàng chưa bật mua gói Premium. Hãy liên hệ Admin.':'Chưa hỗ trợ đặt dịch vụ này. Hãy liên hệ Admin.'}[reply.code];
    if(failure)throw Object.assign(new Error(failure),{code:'functions/failed-precondition'});
    throw Error('unconfirmed');
  }
@@ -2703,8 +2812,7 @@ function refreshStore(){
   const legacy=imported?[]:providerItems;
   const ids=new Set([...reference.filter(x=>shopTemplate(shopDoc,x)),...legacy].map(s=>String(s.id)));
   const extra=rows.filter(t=>!ids.has(String(t.id))).map(t=>({...t,preview:true}));
-  const items=[...legacy,...extra].map(t=>applyService(t));
-  if(imported)items.sort(byShopPlatform);
+  const items=menuOrder.sort([...legacy,...extra].map(t=>applyService(t)),shopDoc);
   updateCatalog(items,providerError);
   renderPublic(items);
   if($('svcModal').classList.contains('open')&&selected){
@@ -2736,25 +2844,11 @@ async function freshStore(){
 async function allowItem(item){
  try{
    const current=await freshStore();
-   if(item){
-     if(sameService(item,currentService(item,current)))return true;
-   }else{
-     const p=selectedProduct(),j=window.packageIndex;
-     const k=shopProducts(DEFAULT_PRODUCTS,current).find(x=>x.index===window.productIndex&&x.name===p?.name)?.packages.find(v=>v.index===j);
-     if(k?.inStock&&k.price===selectedProdPackagePrice&&k.name===p?.packages.find(t=>t.index===j)?.name)return true;
-   }
+   if(item&&sameService(item,currentService(item,current)))return true;
    showGlobalAlert('Giá hoặc trạng thái vừa thay đổi. Vui lòng chọn lại.','error');
  }catch{showGlobalAlert('Chưa kiểm tra được trạng thái. Hãy kiểm tra mạng và thử lại.','error')}
  return false;
 }
-function shopContact(label){
- const dlg=$('shop-contact');
- dlg.querySelector('p').textContent=label;
- dlg.querySelector('.shop-links').innerHTML=support;
- if(!dlg.open)dlg.showModal();
-}
-
-
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
 const functions=getFunctions(app,'asia-southeast1');
 const call=async(name,data={})=>(await httpsCallable(functions,name)(data)).data;
@@ -2870,6 +2964,7 @@ addGroup('YouTube','Like Youtube');
 addGroup('YouTube','Đăng Ký Kênh');
 addGroup('X','Theo Dõi X / Twitter');
 addGroup('Roblox','Theo Dõi Roblox');
+const menuOrder=makeMenuOrder(reference);
 
 const byId=id=>document.getElementById(id);
 function esc(value){
@@ -2887,7 +2982,6 @@ async function initCatalog(){
     providerItems=Array.isArray(result.items)?result.items:[];
     providerError=false;
   }catch{live=false;providerItems=[];providerError=true}
-  window.shopOnline=live;
   refreshStore();
   refreshPremium();
 }
@@ -2914,7 +3008,7 @@ function renderPublic(items){
         for(const item of items.filter(i=>i.platform===platform)){
           const card=document.createElement('button');
           card.className='svc-card';
-          card.innerHTML=`<div class="svc-card-info"><div class="svc-card-name">${esc(item.name)}</div><div class="svc-card-meta">#${item.id} · ${esc(item.category)} · ${item.min}–${item.max}</div></div><div class="svc-card-price">${(item.price100/100).toLocaleString('vi-VN',{maximumFractionDigits:4})}đ</div>`;
+          card.innerHTML=`<div class="svc-card-info"><div class="svc-card-name">${esc(item.name)}</div><div class="svc-card-meta">#${item.id} · ${esc(menuOrder.label(item))} · ${item.min}–${item.max}</div></div><div class="svc-card-price">${(item.price100/100).toLocaleString('vi-VN',{maximumFractionDigits:4})}đ</div>`;
           if(item.maintenance){
             card.disabled=true;
             card.querySelector('.svc-card-price').textContent='Bảo trì';
@@ -2960,40 +3054,32 @@ function openService(item){
 }
 window.submitGeneric=async btn=>{
   if(!auth.currentUser)return openAuth('login');
-  const smm=!!btn.closest('#svcModal');
-  const prod=selectedProduct(),pkg=prod?.packages.find(k=>k.index===window.packageIndex);
-  if(smm?(!selected||selected.maintenance):!pkg?.inStock)return;
-  if(btn.disabled)return;
-  const current=auth.currentUser,chosen=smm?selected:pkg;
+  if(btn.id==='pm-order')return buyPremium(btn);
+  if(!selected||selected.maintenance||btn.disabled||pendingOrder)return;
+  const current=auth.currentUser,chosen=selected;
   btn.disabled=true;
-  const allowed=await allowItem(smm?selected:null);
-  const currentPkg=selectedProduct()?.packages.find(k=>k.index===window.packageIndex);
-  if(!allowed||auth.currentUser!==current||!btn.closest('.modal-overlay.open')||(smm?selected:currentPkg)!==chosen){
-    if(smm||currentPkg?.inStock)btn.disabled=false;
-    return;
-  }
+  const allowed=await allowItem(chosen);
   btn.disabled=false;
-  if(!smm&&(prod.added||pkg.added||!live))return shopContact(prod.name+' · '+pkg.name+' · '+money(pkg.price));
+  if(!allowed||auth.currentUser!==current||!btn.closest('.modal-overlay.open')||chosen!==selected)return;
   if(!live)return showGlobalAlert('Chưa bật nhận đơn','error');
-  const quantity=smm?Number(byId('qty').value):1;
-  const data=smm?{kind:'smm',id:selected.id,link:byId('target').value.trim(),quantity,
-    quote:Math.ceil(selected.price100*quantity/100),comments:byId('comments')?.value||'',reaction:byId('reaction')?.value||''}:
-    {kind:'premium',product:window.productIndex,pkg:window.packageIndex,link:byId('pm-input').value.trim(),quote:selectedProdPackagePrice};
+  const quantity=Number(byId('qty').value);
+  const data={kind:'smm',id:selected.id,link:byId('target').value.trim(),quantity,
+    quote:Math.ceil(selected.price100*quantity/100),comments:byId('comments')?.value||'',reaction:byId('reaction')?.value||''};
   if(!data.link)return showGlobalAlert('Vui lòng nhập thông tin','error');
-  if(smm&&(!Number.isSafeInteger(quantity)||quantity<selected.min||quantity>selected.max))return showGlobalAlert('Kiểm tra số lượng','error');
+  if(!Number.isSafeInteger(quantity)||quantity<selected.min||quantity>selected.max)return showGlobalAlert('Kiểm tra số lượng','error');
   if(pendingOrder)return;
   pendingOrder=true;
   const original=btn.textContent;
   btn.disabled=true;
-  const modal=smm?'svcModal':'prodModal';
+  const modal='svcModal';
   try{
-    if(!await confirmService(quantity,data.quote,1,smm?'':prod.name+' · '+pkg.name))return;
-    if(auth.currentUser!==current||!btn.closest('.modal-overlay.open')||!await allowItem(smm?chosen:null)||auth.currentUser!==current)return;
+    if(!await confirmService(quantity,data.quote))return;
+    if(auth.currentUser!==current||!btn.closest('.modal-overlay.open')||!await allowItem(chosen)||auth.currentUser!==current)return;
     btn.textContent='Đang xử lý…';
     const requestId=crypto.randomUUID();
     const result=await call('socialOrder',{...data,requestId});
     if(auth.currentUser!==current)return;
-    if(result.ok===true&&!result.refunded&&!result.review)await orderSuccess([result.order||''],data.quote,!smm);
+    if(result.ok===true&&!result.refunded&&!result.review)await orderSuccess([result.order||''],data.quote);
     else await transactionNotice('warning','Chờ đối soát','Hãy kiểm tra lịch sử trước khi đặt lại.');
   }catch(e){
     if(e.code==='functions/failed-precondition'||e.code==='functions/unauthenticated'){
@@ -3060,13 +3146,22 @@ function restoreDraft(draft){
   calculate();
 }
 let catalog=[],loaded=false,failed=false,mode='',route='',tabIndex=0,openGroup='',service=null,filter='',dismissed=false;
-let ledger={orders:[],transactions:[]},ledgerError=false,ledgerRequest=0,scheduled=[],timerHandle;
+let ledger={orders:[],transactions:[]},ledgerError=false,ledgerRequest=0;
 const session=()=>window.currentUserData;
 const username=()=>$('nav-username').textContent||'Thành viên';
 const activePlatforms=()=>[...new Set(catalog.map(s=>s.platform))];
-const groupName=s=>s.category||s.name;
-const inGroup=(s,t)=>s&&t&&s.platform===t.platform&&groupName(s)===groupName(t);
-const uniqueGroups=list=>[...new Map(list.slice().reverse().map(s=>[s.platform+'|'+groupName(s),s])).values()].reverse();
+const groupName=menuOrder.label;
+const hiddenReactions=s=>s.platform==='Facebook'&&groupName(s)==='Cảm Xúc Ẩn';
+const inGroup=(s,t)=>s&&t&&menuOrder.groupKey(s)===menuOrder.groupKey(t);
+function uniqueGroups(list){
+  const groups=new Map();
+  for(const row of list){
+    const key=menuOrder.groupKey(row),previous=groups.get(key);
+    // Pick a usable server for the shortcut without moving the group in the menu.
+    if(!previous||(previous.maintenance&&!row.maintenance))groups.set(key,row);
+  }
+  return [...groups.values()];
+}
 const priceOf=s=>s.price100/100;
 const pickService=id=>catalog.find(s=>String(s.id)===String(id));
 const currentTier=()=>session()?.rank||session()?.tier||tr('Thành Viên','Member');
@@ -3164,7 +3259,7 @@ function resetPanel(){
   bulk.reset();
   phoneTheme(false);
   ledgerRequest++;ledger={orders:[],transactions:[]};ledgerError=false;
-  buyDraft=null;scheduled=[];clearTimeout(timerHandle);service=null;filter='';openGroup='';dismissed=false;
+  buyDraft=null;service=null;filter='';openGroup='';dismissed=false;
   page.replaceChildren();$('sp-head').replaceChildren();nav.replaceChildren();closeDrawer();hidePopups();
 }
 // Only services explicitly returned by the server are available for live orders.
@@ -3187,7 +3282,22 @@ function updateCatalog(items,isError=false){
   }
   catalog.push(...available.filter(s=>!grouped.has(s.id)));
   catalog=catalog.map(t=>applyService(t));
-  if(panelOf(shopDoc).giaSync)catalog.sort((a,b)=>Number(a.maintenance)-Number(b.maintenance)||byShopPlatform(a,b));
+  // Keep known categories visible during provider outages. Placeholders cannot be sold.
+  if(panelOf(shopDoc).giaSync){
+    const groupKey=menuOrder.groupKey;
+    const activeGroups=new Set(catalog.map(groupKey));
+    const occupied=new Set(catalog.map(x=>String(x.id)));
+    const covered=new Set(reference.filter(x=>occupied.has(String(x.id))&&!hiddenReactions(x)).map(groupKey));
+    const extraGroups=(panelOf(shopDoc).giaSync.groups||[]).filter(t=>shopPlatforms.includes(t?.platform)&&typeof t.category==='string'&&t.category).map((t,i)=>({...t,id:'source'+i}));
+    for(const ref of [...reference,...extraGroups]){
+      const k=groupKey(ref);
+      if(covered.has(k)||activeGroups.has(k))continue;
+      activeGroups.add(k);
+      catalog.push({id:hiddenReactions(ref)?'fb-hidden':'empty-'+ref.id,category:ref.category,platform:ref.platform,
+        name:ref.category,empty:true,maintenance:true,preview:true});
+    }
+  }
+  catalog=menuOrder.sort(catalog,shopDoc);
   bulk.refresh();
   if(!session())return;
   chooseService();chosenMachine=keep&&previous===service?.id;
@@ -3200,7 +3310,7 @@ function updateCatalog(items,isError=false){
 }
 function chooseService(){
   const routeId=route.split('/')[1];
-  if(mode==='buy')service=pickService(routeId)||null;
+  if(mode==='buy')service=pickService(routeId)||((routeId==='fb-hidden'||/^49[0-6]$/.test(routeId))&&catalog.find(hiddenReactions))||null;
   else service=pickService(service?.id)||catalog.find(s=>s.spark&&!s.maintenance)||catalog.find(s=>!s.preview)||catalog[0]||null;
   if(filter&&filter!==service?.platform)filter='';
 }
@@ -3321,11 +3431,11 @@ function sidebar(){
     ].map(([p,i,t,en])=>entry(p,i,tr(t,en))).join(''))}
     <h3>${tr('DỊCH VỤ','SERVICES')}</h3>
     ${[['deposit','wallet','Nạp Tiền','Add funds'],['orders','clipboard-list','Danh Sách Đơn','Orders'],['transactions','history','Lịch Sử Hoạt Động','Activity history'],['scheduled','calendar-clock','Lịch chạy đơn','Scheduled orders'],['statistics','chart-column','Thống kê','Statistics']].map(([p,i,t,en])=>entry(p,i,tr(t,en))).join('')}
+    ${entry('premium','crown',tr('Tài khoản Premium','Premium accounts'))}
     ${Object.entries(fbOffers).map(([key,t])=>`<button type="button" data-go="${key}" ${mode===key?'aria-current="page"':''}>${fbMark(key)}${tr(t.label,t.en)}</button>`).join('')}
     <h3>${tr('NỀN TẢNG','PLATFORMS')}</h3>
-    ${activePlatforms().map((n,i)=>toggle('pl'+i,mark(n),plabel(n),uniqueGroups(catalog.filter(s=>s.platform===n)).map(s=>entry('buy/'+s.id,'',groupName(s),mode==='buy'&&inGroup(s,service),!s.empty&&machines(s).every(t=>t.maintenance))).join(''),true)).join('')}
+    ${activePlatforms().map((n,i)=>toggle('pl'+i,mark(n),plabel(n),uniqueGroups(catalog.filter(s=>s.platform===n)).map(s=>entry('buy/'+s.id,'',groupName(s),mode==='buy'&&inGroup(s,service),s.empty?!!s.maintenance:machines(s).every(t=>t.maintenance))).join(''),true)).join('')}
     ${!catalog.length?entry('dashboard','shopping-cart',tr('Danh mục dịch vụ','Services')):''}
-    ${entry('premium','crown','Tài khoản Premium')}
     <h3>SocialPro.vn</h3>${entry('dashboard','house',tr('Trang Chủ','Home'))}<button data-signout>${icon('log-out')}${tr('Đăng Xuất','Sign out')}</button>`;
   nav.scrollTop=oldScroll;
   const current=nav.querySelector('[aria-current=page]');
@@ -3479,7 +3589,7 @@ function orderForm(home){
   const sub=home||chosenMachine;
   const comments=sub&&s.comments;
   const caption='Mua nhiều link cùng lúc';
-  const multi=`<button id="sp-multi" type="button" aria-haspopup="dialog" aria-controls="bulk" ${!list.length?'disabled':''}>${icon('link')}<span>${caption}</span></button>`;
+  const multi=`<button id="sp-multi" type="button" aria-haspopup="dialog" aria-controls="bulk" ${!list.some(x=>!x.maintenance)?'disabled':''}>${icon('link')}<span>${caption}</span></button>`;
   const picker=home?homePickers(s,list):'';
   return picker+`<form id="sp-order" class="sp-stack">
       ${home?multi:''}
@@ -3489,18 +3599,28 @@ function orderForm(home){
       </div>
       ${home&&!s.empty?'':`<div class="server-pick" role="radiogroup" aria-labelledby="server-caption">
         <p id="server-caption">Chọn máy chủ ( ấn vào máy chủ để đọc lưu ý )</p>
-        ${list.map(radioRow).join('')||'<p class="sp-caption no-server">Chưa có máy chủ khả dụng.</p>'}
+        ${list.map(radioRow).join('')||(s.empty&&s.maintenance?'<p class="sp-note no-server empty-hold"><b>Đang bảo trì</b>Hiện chưa có máy chủ khả dụng cho nhóm '+esc(groupName(s))+'.</p>':'<p class="sp-caption no-server">Chưa có máy chủ khả dụng.</p>')}
         ${!chosenMachine||s.empty?'':`<div class="selected-notes" role="status"><b>Mã máy chủ: ${s.id}</b> · ${exactPrice(s)} / đơn vị
           <p>${s.maintenance?'Máy chủ đang bảo trì.':s.spark?esc(s.notice||'Đơn được gửi tự động sang GIAMXH.'):s.preview?'Giá tham khảo, máy chủ chưa mở bán.':esc(s.notice||'Kiểm tra liên kết công khai và số lượng trước khi đặt.')}</p></div>`}
       </div>`}
       ${comments?'<label class="sp-field">Nội dung bình luận, mỗi dòng một nội dung<textarea id="sp-comments" rows="5" maxlength="10000" required></textarea></label>':''}
       ${sub&&s.reaction?'<label class="sp-field">Chọn cảm xúc<select id="sp-reaction">'+['LIKE','LOVE','CARE','HAHA','WOW','SAD','ANGRY'].map(k=>'<option>'+k+'</option>').join('')+'</select></label>':''}
       <label class="sp-field sp-quantity">số lượng: (${min.toLocaleString('en-US')} ~ ${max.toLocaleString('en-US')})<input id="sp-qty" type="number" min="${min}" max="${max}" step="1" value="${home&&!comments&&!s.empty?min:''}" ${comments?'readonly':''} required></label>
-      <label class="sp-sel"><input type="checkbox" id="sp-later" ${sandbox?'':'disabled'}>${icon('clock')} Hẹn giờ chạy đơn</label>
-      <label class="sp-field" id="sp-when-field" hidden>Thời gian chạy<input type="datetime-local" id="sp-when"></label>
-      <label class="sp-sel"><input type="checkbox" id="sp-repeat" ${sandbox?'':'disabled'}>${icon('repeat')} Đặt hàng lặp lại</label>
-      <div id="sp-repeat-fields" class="sp-split" hidden><label class="sp-field">Tổng số lần<input id="sp-times" type="number" min="2" max="10" value="2"></label><label class="sp-field">Khoảng cách (phút)<input id="sp-interval" type="number" min="1" max="1440" value="30"></label></div>
-      <small class="sp-caption" id="sp-schedule-info" hidden>${sandbox?'Lịch thử chỉ chạy khi bạn giữ trang này mở. Tải lại trang sẽ xóa dữ liệu mẫu.':'Hẹn giờ và lặp lại chưa được bật trên máy chủ.'}</small>
+      <label class="sp-sel plan-toggle"><input type="checkbox" id="sp-later" ${s.spark&&!s.maintenance?'':'disabled'}>Hẹn giờ chạy đơn</label>
+      <div class="plan-fields" id="sp-when-field" hidden>
+        <label class="sp-field" for="sp-when">Thời gian hẹn giờ<input type="datetime-local" id="sp-when" step="60"></label>
+        <small>Chọn giờ trên thiết bị của bạn, cách hiện tại ít nhất 1 phút.</small>
+      </div>
+      <label class="sp-sel plan-toggle"><input type="checkbox" id="sp-repeat" ${s.spark&&!s.maintenance?'':'disabled'}>Đặt hàng lặp lại</label>
+      <div id="sp-repeat-fields" class="plan-fields" hidden>
+        <div class="sp-split stay">
+          <label class="sp-field">Số lượng lặp<input id="sp-times" type="number" inputmode="numeric" min="1" max="10" step="1" value="1"></label>
+          <label class="sp-field">Giãn cách (phút)<input id="sp-interval" type="number" inputmode="numeric" min="0" max="43200" step="1" value="0"></label>
+        </div>
+        <small>Lần lặp chỉ bắt đầu sau khi đơn trước hoàn thành. Nhập 0 nếu không cần chờ thêm. Ví trừ tiền theo từng lần gửi đơn.</small>
+      </div>
+      <small class="sp-caption" id="sp-schedule-info" hidden></small>
+
       <label class="sp-field">Ghi chú:<textarea id="sp-note" rows="3" maxlength="300" placeholder="Ghi chú đơn hàng"></textarea></label>
       <div class="sp-total" aria-live="polite" id="sp-total"></div>
       <button class="sp-btn" id="sp-submit" type="submit" ${available?'':'disabled'}>${icon('shopping-cart')} ${available?'Tạo đơn hàng':s.maintenance?'Đang bảo trì':s.empty?'Chưa có máy chủ':'Chưa mở bán'}</button>
@@ -3536,14 +3656,19 @@ function calculate(){
   const links=lines($('sp-link').value);
   const comments=$('sp-comments')?.value||'';
   if($('sp-comments'))$('sp-qty').value=lines(comments).length;
+  if(later){
+    $('sp-when').min=earliestMinute();
+    if(!$('sp-when').value)$('sp-when').value=earliestMinute();
+  }
   $('sp-schedule-info').hidden=!(later||repeat);
 
   const quantity=Number($('sp-qty').value);
   const quote=mode==='buy'&&!chosenMachine?0:quoteFor(service,quantity);
-  const times=repeat?Number($('sp-times').value):1;
+  const times=repeat?1+Number($('sp-times').value):1;
+  $('sp-schedule-info').textContent=repeat?'Tổng cộng '+times+' đơn, gồm 1 đơn đầu và '+(times-1)+' lần lặp.':'Ví trừ tiền khi đơn được gửi.';
   const count=times;
   const total=quote*count;
-  $('sp-total').innerHTML=`<b>Tổng thanh toán: ${fmt(total)} VNĐ</b><span>${total?words(total):'Không đ'}</span><span>Bạn sẽ tăng ${quantity>0?fmt(count*quantity)+' ':''}số lượng${count>1?' · '+count+' đơn':''}</span>`;
+  $('sp-total').innerHTML=`<b>${later||repeat?'Tổng dự kiến':'Tổng thanh toán'}: ${fmt(total)} VNĐ</b><span>${total?words(total):'Không đ'}</span><span>Bạn sẽ tăng ${quantity>0?fmt(count*quantity)+' ':''}số lượng${count>1?' · '+count+' đơn':''}</span>`;
   return {links,quantity,quote,later,times,total,comments};
 }
 function bindPurchase(){
@@ -3554,7 +3679,7 @@ function bindPurchase(){
     if(phoneMedia.matches)input.placeholder='---Tìm dịch vụ theo tên hoặc mã---';
     input.oninput=input.onfocus=()=>{
       hidePopups();const q=keyOf(input.value.trim());
-      const matches=catalog.filter(s=>keyOf([s.empty?'':s.id,s.platform,groupName(s),s.name].join(' ')).includes(q));
+      const matches=catalog.filter(s=>keyOf([s.empty?'':s.id,s.platform,groupName(s),s.category,s.name].join(' ')).includes(q));
       results.innerHTML=matches.slice(0,75).map(s=>`<button data-service="${s.id}">${serviceText(s)}</button>`).join('')||empty('Không tìm thấy dịch vụ.');
       results.hidden=false;
     };
@@ -3868,6 +3993,38 @@ function orderSuccess(ids,total,premium=false){
     ' Tổng thanh toán: '+fmt(total)+' VNĐ';
   return transactionNotice('success','Thành công',label+detail);
 }
+const earliestMinute=()=>{
+  const d=new Date(Math.ceil((Date.now()+60000)/60000)*60000);
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+};
+const planDate=n=>new Date(n).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+const planLabels={ready:'Chờ chạy',waiting:'Chờ đơn trước hoàn thành',sending:'Đang gửi',sent:'Đã gửi đủ',cancelled:'Đã hủy lịch',stopped:'Đã dừng'};
+const planAttempts=new Map();
+async function submitPlan(target,owner,details,valid,at,repeats,interval){
+  const key='sp.plan.'+owner.uid;
+  const payload={...details,version:target.spark,at,repeats,interval};
+  const fingerprint=JSON.stringify(payload);
+  let attempt=planAttempts.get(key);
+  if(!attempt)try{attempt=JSON.parse(sessionStorage.getItem(key))}catch{}
+  if(!attempt||attempt.fingerprint!==fingerprint)attempt={requestId:crypto.randomUUID(),fingerprint};
+  const clear=()=>{planAttempts.delete(key);try{sessionStorage.removeItem(key)}catch{}};
+  planAttempts.set(key,attempt);
+  try{sessionStorage.setItem(key,JSON.stringify(attempt))}catch{}
+  try{
+    const reply=await customerDvs('planCreate',{...payload,requestId:attempt.requestId},owner);
+    const job=reply.plan;
+    if(!reply.ok||job?.id!==attempt.requestId)throw Error('unconfirmed');
+    clear();
+    if(!valid())return;
+    const failed=['stopped','cancelled'].includes(job.stage);
+    await transactionNotice(failed?'warning':'success',failed?planLabels[job.stage]:reply.repeated?'Lịch đã ghi nhận':'Đã tạo lịch chạy đơn',
+      (job.reason||'')+(job.last?'\nMã đơn: '+job.last:at?'\nHẹn giờ: '+planDate(job.first):'')+'\n'+job.sent+'/'+job.total+' đơn đã gửi · '+money(job.quote)+'/đơn');
+  }catch(e){
+    if(e.code==='functions/failed-precondition'){clear();throw e}
+    if(valid())await transactionNotice('warning','Chưa xác nhận được lịch','Mở Lịch chạy đơn để kiểm tra trước khi đặt lại.');
+  }
+  if(valid())showSection('scheduled');
+}
 async function submitPanelOrder(e){
   e.preventDefault();
   if(!session()||pendingOrder||!service||(!service.spark&&(!live||service.preview))||service.empty||service.maintenance||(mode==='buy'&&!chosenMachine))return;
@@ -3881,43 +4038,31 @@ async function submitPanelOrder(e){
     const ok=await allowItem(target);
     if(!ok||!valid()||target!==service||!form.isConnected)return;
     const {links,quantity,quote,later,times,total,comments}=calculate();
-    const start=later?new Date($('sp-when').value).getTime():Date.now();
-    if(!sandbox&&(later||times!==1))return warn('Tính năng này chưa mở.');
+    const start=later?new Date($('sp-when').value).getTime():0;
+    const repeat=$('sp-repeat').checked,plan=later||repeat;
+    const interval=repeat?$('sp-interval').valueAsNumber:0;
+    if(plan&&!target.spark)return warn('Máy chủ này chưa hỗ trợ hẹn giờ.');
     if(!links.length||links.length>1||links.some(l=>/[<>]/.test(l)))return warn('Kiểm tra số lượng và nội dung liên kết.');
     if(!Number.isSafeInteger(quantity)||quantity<target.min||quantity>limitFor(target)||total<=0||!Number.isSafeInteger(total))return warn('Kiểm tra số lượng và giới hạn của máy chủ.');
-    if(total>session().balance)return warn('Vui lòng nạp thêm '+money(total-session().balance)+'.','Số dư không đủ');
-    if(later&&!(start>Date.now()))return warn('Chọn thời gian trong tương lai.');
-    const interval=Number($('sp-interval').value)*60000;
-    const data={kind:'smm',id:target.id,quantity,quote,comments,reaction:$('sp-reaction')?.value||'',note:$('sp-note').value.trim()};
-    if(!await confirmService(quantity*times,total,times)||!valid())return;
-    if(!form.isConnected||target!==service||!sameService(target,pickService(target.id)))
-      return warn('Dịch vụ vừa thay đổi. Hãy kiểm tra lại máy chủ và giá.');
-    if(total>session().balance)return warn('Hãy kiểm tra lại số dư ví.','Số dư không đủ');
-    const jobs=[];
-    for(let k=0;k<times;k++)for(const link of links)jobs.push({data:{...data,link,requestId:crypto.randomUUID()},time:new Date(start+k*interval),status:'Chờ chạy'});
+    if(quote>session().balance)return warn('Vui lòng nạp thêm '+money(quote-session().balance)+'.','Số dư không đủ');
+    if(repeat&&(!Number.isSafeInteger(times)||times<2||times>11||!Number.isSafeInteger(interval)||interval<0||interval>43200))return warn('Kiểm tra số lần lặp và số phút giãn cách.');
+    if(later&&!(start>=Date.now()+60000))return warn('Chọn giờ cách hiện tại ít nhất 1 phút.');
+    const data={kind:'smm',id:target.id,quantity,quote,comments,reaction:$('sp-reaction')?.value||'',note:$('sp-note').value.trim(),link:links[0]};
+    const agree=plan?await transactionNotice('confirm',fmt(times)+' đơn × '+money(quote)+'\nTổng dự kiến: '+money(total),
+      'Đơn đầu: '+(later?planDate(start):'gửi ngay')+(repeat?'\nLặp thêm '+(times-1)+' lần sau khi đơn trước hoàn thành, giãn cách '+interval+' phút.':'')+'\nTrừ ví từng đơn. Lịch dừng nếu số dư không đủ.'):
+      await confirmService(quantity,total);
+    if(!agree||!valid())return;
+    if(!form.isConnected||target!==service||!sameService(target,pickService(target.id)))return warn('Dịch vụ vừa thay đổi. Hãy kiểm tra lại máy chủ và giá.');
+    if(quote>session().balance)return warn('Hãy kiểm tra lại số dư ví.','Số dư không đủ');
     btn.textContent='Đang xử lý…';
-    const ids=[];
-    for(const job of jobs){
-      if(sandbox&&(later||job.time.getTime()!==start)){scheduled.push(job);continue}
-      const result=await sendServiceOrder(target,job.data,owner);
-      if(!valid())return;
-      if(result?.refunded){
-        await warn('Đã hoàn '+money(job.data.quote)+' vào ví.','GIAMXH đã từ chối đơn');
-        if(valid())showSection('orders');
-        return;
-      }
-      if(result?.ok!==true||result.review){
-        await warn('Kiểm tra lịch sử trước khi đặt lại.','Chờ đối soát');
-        if(valid())showSection('orders');
-        return;
-      }
-      ids.push(result.order||'');
-    }
+    if(plan)return await submitPlan(target,owner,data,valid,start,times-1,interval);
+    const result=await sendServiceOrder(target,{...data,requestId:crypto.randomUUID()},owner);
     if(!valid())return;
-    if(later||times>1)runScheduled();
-    if(sandbox)await transactionNotice('success','Đã tạo đơn mô phỏng');
-    else await orderSuccess(ids,total);
-    if(valid())showSection(later?'scheduled':'orders');
+    if(result?.refunded)await warn('Đã hoàn '+money(quote)+' vào ví.','GIAMXH đã từ chối đơn');
+    else if(result?.ok!==true||result.review)await warn('Kiểm tra lịch sử trước khi đặt lại.','Chờ đối soát');
+    else if(sandbox)await transactionNotice('success','Đã tạo đơn mô phỏng');
+    else await orderSuccess([result.order||''],total);
+    if(valid())showSection('orders');
   }catch(err){
     if(!valid())return;
     if(err.code==='functions/failed-precondition')return warn(err.message);
@@ -3930,25 +4075,12 @@ async function submitPanelOrder(e){
   }
 }
 
-async function runScheduled(){
-  if(!sandbox)return;
-  clearTimeout(timerHandle);
-  for(const job of scheduled){
-    if(job.status!=='Chờ chạy'||job.time>Date.now())continue;
-    job.status='Đang xử lý';
-    try{await call('socialOrder',job.data);job.status='Đã chạy'}catch{job.status='Lỗi số dư'}
-    if(mode==='scheduled')scheduleView();readLedger();
-  }
-  const waiting=scheduled.filter(j=>j.status==='Chờ chạy');
-  if(waiting.length)timerHandle=setTimeout(runScheduled,Math.min(60000,Math.max(100,Math.min(...waiting.map(j=>j.time-Date.now())))));
-}
-
 const statusTypes=['Tất cả','Hoàn thành','Đang chạy','Đang xử lý','Chờ xử lý','Hoàn một phần','Đã hủy'];
 const statusColors=['#748094','#08ae6c','#07a8e9','#326eff','#ed9500','#d59900','#ed3c59'];
 const statusIndex=d=>{const t=keyOf(d.status);return t.includes('huy')||t.includes('da hoan tien')?6:t.includes('mot phan')?5:t.includes('hoan thanh')?1:t.includes('dang chay')?2:t.includes('cho')?4:3};
 const orderId=d=>String(d.order_code||d.api_order_id||d.id.split('_').at(-1));
 const groupOf=d=>pickService(d.service_id);
-const orderPlatform=d=>d.provider==='facebook'?'Facebook':groupOf(d)?.platform||String(d.service_name||'').split(' · ')[0];
+const orderPlatform=d=>d.kind==='premium'?'Premium':d.provider==='facebook'?'Facebook':groupOf(d)?.platform||String(d.service_name||'').split(' · ')[0];
 const formatDate=d=>timeString(d.time);
 const errorLine=()=>ledgerError?'<div class="sp-note sp-warn">Chưa đọc được lịch sử. <button data-reread>Thử lại</button></div>':'';
 const selectBox=(id,label,items,val)=>`<label class="sp-field">${label}<select id="${id}">${items.map(([v,t])=>`<option value="${attr(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
@@ -3992,7 +4124,7 @@ function ordersView(container=page,scoped=false){
     const dataBox=$('sp-orderlist');
     paged(dataBox,data,rows=>table(['<input type="checkbox" aria-label="Chọn tất cả" id="sp-all">','Mã đơn','Thao tác','Link','Server','Thông tin','Trạng thái','Thời gian','Ghi chú'],
       rows.map(d=>`<tr><td><input type="checkbox" data-select="${attr(d.id)}" aria-label="Chọn đơn ${attr(orderId(d))}" ${chosen.has(d.id)?'checked':''}></td>
-      <td>${esc(orderId(d))}</td><td>${copyCell(orderId(d))}${groupOf(d)?'<br>'+spLink('buy/'+d.service_id,'Mua lại'):''}</td><td>${d.provider==='facebook'?'<button type="button" class="sp-link" data-fb-contact="'+attr(orderId(d))+'">Liên hệ Admin</button>':'<span class="sp-text-link">'+esc(d.link)+'</span>'}</td>
+      <td>${esc(orderId(d))}</td><td>${copyCell(orderId(d))}${groupOf(d)?'<br>'+spLink('buy/'+d.service_id,'Mua lại'):''}</td><td>${(d.provider==='facebook'||d.provider==='manual'&&d.kind==='premium'&&d.order_code)?'<button type="button" class="sp-link" data-fb-contact="'+attr(orderId(d))+'">Liên hệ Admin</button>':'<span class="sp-text-link">'+esc(d.link)+'</span>'}</td>
       <td>${d.service_id?'#'+esc(d.service_id)+' · ':''}${esc(d.service_name)}</td>
       <td class="sp-ordinfo"><b>Số lượng mua</b> · ${fmt(d.quantity)}<br><b>Giá</b> · ${money(d.total_price/d.quantity)}<br><b>Tổng tiền</b> · ${money(d.total_price)}</td>
       <td><span class="sp-pill" style="color:white;background:${statusColors[statusIndex(d)]}">${esc(d.status)}</span>
@@ -4024,17 +4156,51 @@ function ordersView(container=page,scoped=false){
   $('sp-find-btn').onclick=filterRows;$('sp-find').oninput=filterRows;filterRows();
 }
 function scheduleView(){
-  page.innerHTML=`<div class="sp-stack sp-box">${title('clock','Đơn hẹn giờ')}
-    <div class="sp-note">${icon('circle-help')} ${sandbox?'Đơn thử chỉ chạy khi tab đang mở. Vui lòng đảm bảo số dư đủ để thực hiện đơn hàng.':'Máy chủ chưa hỗ trợ đơn hẹn giờ.'}</div>
-    <div class="sp-row" style="align-items:end">${selectBox('sp-schedule-filter','Trạng thái',['Tất cả','Chờ chạy','Đã chạy','Lỗi số dư','Đã hủy'].map(s=>[s,s]))}${sizeBox()}<button id="sp-reload-clock" class="sp-btn">${icon('refresh-cw')} Làm mới</button></div>
-    <div id="sp-calendar"></div></div>`;
-  function draw(){
-    const items=scheduled.filter(j=>$('sp-schedule-filter').value==='Tất cả'||j.status===$('sp-schedule-filter').value);
-    paged($('sp-calendar'),items,jobs=>table(['Mã đơn','Thao tác','Link','Dịch vụ','Số lượng','Thời gian','Trạng thái','Ghi chú'],jobs.map(j=>`<tr><td>${j.data.requestId.slice(0,6)}</td><td>${j.status==='Chờ chạy'?`<button class="sp-danger" data-cancel="${scheduled.indexOf(j)}">Huỷ</button>`:'—'}</td><td>${esc(j.data.link)}</td><td>${esc(pickService(j.data.id)?.name)}</td><td>${j.data.quantity}</td><td>${formatDate(j)}</td><td>${j.status}</td><td>${esc(j.data.note)}</td></tr>`).join('')),+$('sp-size').value);
+  const owner=auth.currentUser;
+  page.innerHTML='<div class="sp-stack sp-box">'+title('clock','Lịch chạy đơn')+
+    '<div class="sp-note">Giờ trên thiết bị của bạn. Hệ thống kiểm tra lịch mỗi phút và trừ tiền khi gửi từng đơn. Hủy lịch chỉ dừng những lượt chưa gửi.</div>'+
+    '<div class="sp-row" style="align-items:end">'+selectBox('sp-schedule-filter','Trạng thái',[['','Tất cả'],...Object.entries(planLabels)])+sizeBox()+
+    '<button id="sp-reload-clock" class="sp-btn">'+icon('refresh-cw')+' Làm mới</button></div><div id="sp-calendar" aria-live="polite"></div></div>';
+  const box=$('sp-calendar'),refresh=$('sp-reload-clock');
+  const valid=()=>owner&&auth.currentUser===owner&&box.isConnected;
+  let jobs=[],loading=false;
+  const draw=()=>{
+    const items=jobs.filter(j=>!$('sp-schedule-filter').value||j.stage===$('sp-schedule-filter').value);
+    if(!items.length){box.textContent='Chưa có lịch phù hợp.';return}
+    paged(box,items,rows=>table(['Dịch vụ','Link','Số lượng','Tiến độ','Giá mỗi đơn','Giờ chạy','Trạng thái','Thao tác'],rows.map(j=>{
+      const when=j.stage==='ready'?j.due:j.first;
+      const stop=['ready','waiting'].includes(j.stage);
+      return '<tr><td class="plan-line">'+esc(j.title)+'</td><td class="plan-line">'+esc(j.link)+'</td><td>'+fmt(j.quantity)+'</td><td>'+j.sent+'/'+j.total+(j.last?'<br>#'+esc(j.last):'')+'</td><td>'+money(j.quote)+'</td><td>'+esc(planDate(when))+(j.total>1?'<br>Giãn cách '+j.interval+' phút':'')+'</td><td class="plan-line">'+esc(planLabels[j.stage]||'Đang kiểm tra')+'<small>'+esc(j.reason||'')+'</small></td><td>'+(stop?'<button class="sp-danger" data-cancel="'+attr(j.id)+'">Hủy lịch</button>':'—')+'</td></tr>';
+    }).join('')),Number($('sp-size').value));
+  };
+  async function load(){
+    if(!valid()||loading)return;
+    loading=true;refresh.disabled=true;
+    box.textContent='Đang tải lịch…';
+    try{
+      const res=await customerDvs('planList',{},owner);
+      if(!valid())return;
+      if(!Array.isArray(res.plans))throw Error();
+      jobs=res.plans;
+      draw();
+    }catch(e){if(valid())box.textContent=e.code==='functions/failed-precondition'?e.message:'Chưa tải được lịch. Vui lòng thử lại.'}
+    finally{loading=false;refresh.disabled=false}
   }
-  $('sp-calendar').onclick=e=>{const i=e.target.dataset.cancel;if(i!==undefined){scheduled[i].status='Đã hủy';draw()}};
-  $('sp-reload-clock').onclick=draw;$('sp-schedule-filter').onchange=draw;$('sp-size').onchange=draw;draw();
+  box.onclick=async e=>{
+    const id=e.target.closest('[data-cancel]')?.dataset.cancel;
+    if(!id||!valid()||loading)return;
+    if(!await transactionNotice('confirm','Hủy các lượt chưa gửi?','Các đơn đã gửi sẽ tiếp tục chạy.')||!valid())return;
+    try{
+      const res=await customerDvs('planCancel',{id},owner);
+      if(!res.cancelled)throw Error();
+    }catch{if(valid())await transactionNotice('warning','Chưa hủy được lịch','Lịch có thể vừa thay đổi. Vui lòng kiểm tra lại.')}
+    if(valid())load();
+  };
+  refresh.onclick=load;
+  $('sp-schedule-filter').onchange=$('sp-size').onchange=()=>{if(!loading)draw()};
+  load();
 }
+
 function activityView(){
   const list=[...ledger.orders.map(d=>({...d,title:'Tạo đơn hàng',delta:-Number(d.total_price),info:d.service_name})),...ledger.transactions.map(d=>({...d,title:d.kind==='refund'?'Hoàn tiền':'Cộng tiền',delta:Number(d.amount),info:d.trans_id}))].sort((a,b)=>b.time-a.time);
   page.innerHTML=heading('history','Lịch Sử Hoạt Động')+errorLine()+`<div class="sp-box sp-stack"><div class="sp-row sp-between">${selectBox('sp-action-type','Hoạt động',[['','Tất cả'],['in','Nạp tiền'],['out','Tạo đơn']])}${sizeBox()}</div><div id="sp-activity"></div></div>`;
@@ -4127,7 +4293,7 @@ function priceView(){
     const net=selector.value;
     $('sp-price-logo').innerHTML=net?mark(net):icon('layout-dashboard');
     const q=keyOf($('sp-search-price').value);
-    const list=catalog.filter(s=>(!net||s.platform===net)&&keyOf([s.name,s.category,s.empty?'':s.id,s.platform,s.empty?'':priceOf(s),exactPrice(s)].join(' ')).includes(q));
+    const list=catalog.filter(s=>(!net||s.platform===net)&&keyOf([s.name,groupName(s),s.category,s.empty?'':s.id,s.platform,s.empty?'':priceOf(s),exactPrice(s)].join(' ')).includes(q));
     $('sp-pricelist').innerHTML=uniqueGroups(list).map((s,i)=>`<details class="sp-price" ${q||i===0?'open':''}><summary><span class="sp-row">${net?'':mark(s.platform)} ${esc(groupName(s))}</span>${icon('chevron-down')}</summary>
       ${table(['Id','Tên máy chủ','Thành Viên','Đại Lý','Nhà Phân Phối','Tốc độ','Mua'],list.filter(a=>!a.empty&&inGroup(s,a)).map(t=>`<tr><td>${t.id}</td><td>${t.svLabel||'sv'+(t.sv||machines(t).indexOf(t)+1)} ${machineName(t)}</td><td>${exactPrice(t)}</td><td>${sandbox?exactPrice(t):'—'}</td><td>${sandbox?'xđ':'—'}</td><td class="sp-muted">${speedText(t)}${t.speed?' (~'+hourly(t)+'/h)':''}</td><td>${t.maintenance?'<span class="maintenance">Bảo trì</span>':spLink('buy/'+t.id,icon('shopping-cart')+(t.preview&&!t.spark?' Xem':' Mua'),'sp-btn compact')}</td></tr>`).join(''))}</details>`).join('')||(catalog.length?empty('Không tìm thấy dịch vụ phù hợp.'):catalogUnavailable());
   }
@@ -4282,48 +4448,63 @@ function fbCard(key,item,contact=''){
       ${contact?'<div class="fb-actions">'+contact+'</div>':''}
     </div></article>`;
 }
-function facebookReceipt(code,existing=false){
-  const info='Mã đơn: '+code+'\nVui lòng gửi mã đơn cho Admin qua Zalo hoặc Telegram để được hỗ trợ.';
-  return transactionNotice('success',existing?'Đơn đã ghi nhận':'Mua dịch vụ thành công!',info,support);
+function assistedReceipt(code,existing,premium){
+  const info='Mã đơn: '+code+'\nVui lòng gửi mã đơn cho Admin qua Zalo hoặc Telegram để '+(premium?'nhận tài khoản.':'được hỗ trợ.');
+  return transactionNotice('success',existing?'Đơn đã ghi nhận':premium?'Mua gói Premium thành công!':'Mua dịch vụ thành công!',info,support);
 }
-const fbAttempts=new Map();
-async function buyFacebook(key,item,btn){
+const assistedAttempts=new Map();
+function buyFacebook(key,item,btn){
+  if(!item.active||!item.price)return;
+  return buyAssisted(btn,'fbOrder',{offer:key,quote:item.price,name:item.name},()=>{
+    const latest=fbOffer(shopDoc,key);
+    return mode===key&&latest.active&&latest.price===item.price&&latest.name===item.name&&latest.description===item.description;
+  });
+}
+function buyPremium(btn){
+  const read=()=>{
+    const p=selectedProduct(),k=p?.packages.find(t=>t.index===window.packageIndex);
+    if(!k?.inStock||!isPrice(k.price)||!$('prodModal').classList.contains('open'))return null;
+    return {product:window.productIndex,pkg:window.packageIndex,name:p.name,pack:k.name,desc:k.desc,quote:k.price};
+  };
+  const offer=read();
+  if(!offer)return;
+  return buyAssisted(btn,'premiumOrder',offer,()=>JSON.stringify(read())===JSON.stringify(offer));
+}
+async function buyAssisted(btn,action,offer,unchanged){
   const owner=auth.currentUser,valid=()=>owner&&owner===auth.currentUser&&session()?.uid===owner.uid;
-  if(!valid()||pendingOrder||btn.disabled||!item.active||!item.price)return;
-  const attemptKey='sp.fb.'+owner.uid+'.'+key;
-  const clear=()=>{fbAttempts.delete(attemptKey);try{sessionStorage.removeItem(attemptKey)}catch{}};
+  if(!valid()||pendingOrder||btn.disabled)return;
+  const premium=action==='premiumOrder';
+  const attemptKey=premium?'sp.premium.'+owner.uid+'.'+offer.product+'.'+offer.pkg:'sp.fb.'+owner.uid+'.'+offer.offer;
+  const clear=()=>{assistedAttempts.delete(attemptKey);try{sessionStorage.removeItem(attemptKey)}catch{}};
+  const activeButton=()=>$(premium?'pm-order':'fb-buy');
   pendingOrder=true;
   btn.disabled=true;
-  let submitted=false;
   try{
-    if(session().balance<item.price)
-      return transactionNotice('warning','Số dư không đủ','Vui lòng nạp thêm '+money(item.price-session().balance)+'.');
-    const agree=await transactionNotice('confirm',item.name+'\nTổng thanh toán: '+fmt(item.price)+' VNĐ',
-      'Tiền sẽ được trừ từ ví. Sau khi đặt đơn, bạn cần liên hệ Admin qua Zalo hoặc Telegram.');
-    if(!agree||!valid())return;
-    const latest=fbOffer(shopDoc,key);
-    if(mode!==key||!latest.active||latest.price!==item.price||latest.name!==item.name||latest.description!==item.description)
-      return transactionNotice('warning','Dịch vụ vừa thay đổi','Vui lòng xem lại thông tin trước khi mua.');
-    const currentBtn=$('fb-buy');
+    if(session().balance<offer.quote)
+      return transactionNotice('warning','Số dư không đủ','Vui lòng nạp thêm '+money(offer.quote-session().balance)+'.');
+    const title=offer.name+(premium?' · '+offer.pack:'');
+    if(!await transactionNotice('confirm',title+'\nTổng thanh toán: '+fmt(offer.quote)+' VNĐ',
+      (premium&&offer.desc?offer.desc+'\n':'')+'Tiền sẽ được trừ từ ví. Sau khi đặt đơn, bạn cần liên hệ Admin qua Zalo hoặc Telegram.')||!valid())return;
+    if(!unchanged())return transactionNotice('warning','Dịch vụ vừa thay đổi','Vui lòng xem lại giá và trạng thái trước khi mua.');
+    const currentBtn=activeButton();
     if(currentBtn){currentBtn.disabled=true;currentBtn.textContent='Đang xử lý…'}
-    // Reuse the request ID after an ambiguous network response, including a tab reload.
-    let attempt=fbAttempts.get(attemptKey);
+    // A retry after an interrupted response uses the same request ID, even after a tab reload.
+    let attempt=assistedAttempts.get(attemptKey);
     if(!attempt)try{attempt=JSON.parse(sessionStorage.getItem(attemptKey))}catch{}
-    if(!attempt||attempt.quote!==item.price||attempt.name!==item.name||attempt.offer!==key){
-      attempt={offer:key,quote:item.price,name:item.name,requestId:crypto.randomUUID()};
-    }
-    fbAttempts.set(attemptKey,attempt);
+    if(!attempt?.requestId||!Object.keys(offer).every(k=>attempt[k]===offer[k]))attempt={...offer,requestId:crypto.randomUUID()};
+    assistedAttempts.set(attemptKey,attempt);
     try{sessionStorage.setItem(attemptKey,JSON.stringify(attempt))}catch{}
-    submitted=true;
-    const res=await customerDvs('fbOrder',attempt,owner);
+    const res=await customerDvs(action,attempt,owner);
     if(!valid())return;
-    if(res.requestId!==attempt.requestId||res.total!==attempt.quote||! /^(TX|MK)-[0-9A-F]{12}$/.test(res.order))throw Error('unconfirmed');
+    const expected=premium?/^PR-[0-9A-F]{12}$/:/^(TX|MK)-[0-9A-F]{12}$/;
+    if(res.requestId!==attempt.requestId||res.total!==attempt.quote||!expected.test(res.order))throw Error('unconfirmed');
     if(res.refunded){clear();return transactionNotice('warning','Đơn đã hoàn tiền','Xem chi tiết trong Danh sách đơn.')}
     if(!res.ok||res.review)throw Error('unconfirmed');
     clear();
+    if(premium)closeModal('prodModal');
     readLedger();
-    await facebookReceipt(res.order,!!res.repeated);
-    if(valid()&&mode===key)showSection('orders');
+    await assistedReceipt(res.order,!!res.repeated,premium);
+    if(valid()&&(premium||mode===offer.offer))showSection('orders');
   }catch(e){
     if(!valid())return;
     if(e.code==='functions/failed-precondition'){
@@ -4331,9 +4512,10 @@ async function buyFacebook(key,item,btn){
       return transactionNotice('warning','Chưa thể đặt đơn',e.message);
     }
     await transactionNotice('warning','Chưa xác nhận được đơn','Hãy kiểm tra Danh sách đơn trước khi đặt lại.');
-    if(submitted&&valid())showSection('orders');
+    if(valid()){if(premium)closeModal('prodModal');showSection('orders')}
   }finally{
     pendingOrder=false;
+    if(valid()&&$('prodModal').classList.contains('open'))selectShopPackage(window.packageIndex);
     if(valid()&&Object.hasOwn(fbOffers,mode))fbPage();
   }
 }
@@ -4609,7 +4791,6 @@ let unsubscribeUser=null;
 onAuthStateChanged(auth,user=>{
   unsubscribeUser?.();
   if(invDialog.classList.contains('open'))closeModal('invoiceModal');
-  if($('shop-contact').open)$('shop-contact').close();
   closeModal('prodModal');closeModal('svcModal');
   payWatch=null;
   if(orderNotice.open)orderNotice.close('cancel');
