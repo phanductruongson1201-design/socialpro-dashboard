@@ -1,0 +1,21 @@
+{
+  "name": "Social Pro Admin",
+  "short_name": "SP Admin",
+  "lang": "vi",
+  "description": "Quản lý đơn hàng, khách hàng và dịch vụ của Social Pro.",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#f6f8fc",
+  "icons": [
+    { "src": "./admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./admin-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Đơn hàng", "url": "./admin.html#orders" },
+    { "name": "Khách hàng", "url": "./admin.html#users" },
+    { "name": "Dịch vụ tương tác", "url": "./admin.html#services" }
+  ]
+}
