@@ -372,6 +372,70 @@ nav .menu i.fb-emblem{width:19px;height:19px}
 .hold-info{display:grid;justify-items:start;gap:5px}.hold-info .state-picker{font-size:12px;min-width:120px}
 .fb-actions button.fb-example{width:100%;padding:12px;background:#2463eb;color:white;border-radius:10px;font-weight:600;opacity:1}
 </style>
+<style>
+#funds-box,#funds-rail{--fund-color:var(--blue);--fund-bg:var(--pale);font-variant-numeric:tabular-nums}
+#funds-box[data-tone=orange],#funds-rail[data-tone=orange]{--fund-color:#a15405;--fund-bg:#fff2d9}
+#funds-box[data-tone=red],#funds-rail[data-tone=red]{--fund-color:#c42d44;--fund-bg:#ffeaec}
+.night #funds-box[data-tone=orange],.night #funds-rail[data-tone=orange]{--fund-color:#ffc570;--fund-bg:#492e0f}
+.night #funds-box[data-tone=red],.night #funds-rail[data-tone=red]{--fund-color:#ffa3a8;--fund-bg:#46202c}
+#funds-box[data-tone=gray],#funds-rail[data-tone=gray]{--fund-color:var(--sub)}
+#funds-box{display:flex;align-items:center;gap:22px;padding:17px 21px}
+#funds-box:is([data-tone=orange],[data-tone=red]),#funds-rail:is([data-tone=orange],[data-tone=red]){border-color:color-mix(in srgb,var(--fund-color) 34%,var(--line))}
+.fund-main,.fund-value,.fund-title,#funds-rail span{display:flex;align-items:center;gap:10px}
+.fund-main{gap:14px;min-width:0;flex:0 1 auto}
+.fund-main>div,.fund-tools{min-width:0}
+.fund-title,.fund-value{flex-wrap:wrap;gap:5px 11px}
+.fund-title{font-weight:600;font-size:14px}
+.fund-value{margin-top:4px;align-items:baseline;font-size:14px;color:var(--sub)}
+.fund-value strong{font-size:clamp(19px,1.7vw,24px);letter-spacing:-.5px;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+.fund-icon{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--fund-color);background:var(--fund-bg)}
+.fund-icon svg{width:23px;height:23px}
+.fund-info{flex:1;min-width:160px;padding-left:22px;border-left:1px solid var(--line);color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.fund-info b{font-weight:500;color:var(--ink)}
+#funds-box:is([data-tone=orange],[data-tone=red]) .fund-info b{color:var(--fund-color)}
+.fund-info small{display:block;font-size:12px;line-height:1.5;margin-top:4px}
+.fund-tools{display:grid;justify-items:center;gap:5px;flex:none}
+#fund-alert{color:var(--blue);font-weight:600;padding:8px 12px;min-height:37px}
+.fund-tools small,#threshold-estimate{font-size:12px;color:var(--sub)}
+#fund-alert svg{width:16px;height:16px}
+#funds-rail{--fund-color:var(--blue);--fund-bg:var(--pale);font-variant-numeric:tabular-nums}
+#funds-box[data-tone=orange],#funds-rail[data-tone=orange]{--fund-color:#a15405;--fund-bg:#fff2d9}
+#funds-box[data-tone=red],#funds-rail[data-tone=red]{--fund-color:#c42d44;--fund-bg:#ffeaec}
+.night #funds-box[data-tone=orange],.night #funds-rail[data-tone=orange]{--fund-color:#ffc570;--fund-bg:#492e0f}
+.night #funds-box[data-tone=red],.night #funds-rail[data-tone=red]{--fund-color:#ffa3a8;--fund-bg:#46202c}
+#funds-box[data-tone=gray],#funds-rail[data-tone=gray]{--fund-color:var(--sub)}
+#funds-box{display:flex;align-items:center;gap:22px;padding:17px 21px}
+#funds-box:is([data-tone=orange],[data-tone=red]),#funds-rail:is([data-tone=orange],[data-tone=red]){border-color:color-mix(in srgb,var(--fund-color) 34%,var(--line))}
+.fund-main,.fund-value,.fund-title,#funds-rail span{display:flex;align-items:center;gap:10px}
+.fund-main{gap:14px;min-width:0;flex:0 1 auto}
+.fund-main>div,.fund-tools{min-width:0}
+.fund-title,.fund-value{flex-wrap:wrap;gap:5px 11px}
+.fund-title{font-weight:600;font-size:14px}
+.fund-value{margin-top:4px;align-items:baseline;font-size:14px;color:var(--sub)}
+.fund-value strong{font-size:clamp(19px,1.7vw,24px);letter-spacing:-.5px;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+.fund-icon{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:var(--fund-color);background:var(--fund-bg)}
+.fund-icon svg{width:23px;height:23px}
+.fund-info{flex:1;min-width:160px;padding-left:22px;border-left:1px solid var(--line);color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+.fund-info b{font-weight:500;color:var(--ink)}
+#funds-box:is([data-tone=orange],[data-tone=red]) .fund-info b{color:var(--fund-color)}
+.fund-info small{display:block;font-size:12px;line-height:1.5;margin-top:4px}
+.fund-tools{display:grid;justify-items:center;gap:5px;flex:none}
+#fund-alert{color:var(--blue);font-weight:600;padding:8px 12px;min-height:37px}
+#fund-alert{font-weight:500;min-height:20px;font-size:12px;color:var(--sub);padding:1px 3px;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+#funds-rail{display:block;padding:9px 12px;border:1px solid var(--line);margin:10px 1px 0;border-radius:12px;background:var(--fund-bg);color:var(--fund-color);font-size:12px;overflow-wrap:anywhere}
+#funds-rail[hidden],.mini-rail #funds-rail{display:none}
+#funds-rail span{gap:6px;font-weight:550}
+#funds-rail strong{display:block;font-size:16px;margin-top:3px}
+#funds-rail small{font-size:12px}
+#funds-rail+#provider{margin-top:10px}
+@media(max-width:1120px){#funds-box{gap:14px;padding:16px}.fund-info{padding-left:14px}.fund-icon{width:38px;height:38px}}
+@media(max-width:760px){
+  #funds-box{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:15px}
+  .fund-info{padding:0;border:none;min-width:0}
+  .fund-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+  #fund-alert{font-size:12px}.fund-icon{width:40px;height:40px}.fund-main{gap:10px}
+}
+</style>
 </head><body><svg style="display:none" aria-hidden="true"><symbol id="ad-layout-dashboard" viewBox="0 0 24 24">
   <rect width="7" height="9" x="3" y="3" rx="1" />
   <rect width="7" height="5" x="14" y="3" rx="1" />
@@ -539,7 +603,7 @@ SOFTWARE.
 <a href="index.html" class="client-link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ad-globe"/></svg>Trang khách hàng</a></div></div>
 <div id="app" hidden>
 <div id="shade" hidden></div>
-<aside id="admin-sidebar" aria-label="Điều hướng quản trị"><div class="logoarea"><a class="logo" href="#home" aria-label="Social Pro · Tổng quan quản trị" title="Tổng quan quản trị"><i class="sp-wordmark" aria-hidden="true"></i></a></div><nav></nav><div class="railfoot"><button id="pin-rail" class="menu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-left"/></svg>Thu gọn menu</button><div id="provider"></div><a class="menu" title="Trang khách hàng" aria-label="Trang khách hàng" href="index.html"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-globe"/></svg> Trang khách hàng <svg class="ico" viewBox="0 0 24 24"><use href="#ad-arrow-up-right"/></svg></a></div></aside>
+<aside id="admin-sidebar" aria-label="Điều hướng quản trị"><div class="logoarea"><a class="logo" href="#home" aria-label="Social Pro · Tổng quan quản trị" title="Tổng quan quản trị"><i class="sp-wordmark" aria-hidden="true"></i></a></div><nav></nav><div class="railfoot"><button id="pin-rail" class="menu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-left"/></svg>Thu gọn menu</button><a id="funds-rail" href="#services" hidden></a><div id="provider"></div><a class="menu" title="Trang khách hàng" aria-label="Trang khách hàng" href="index.html"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-globe"/></svg> Trang khách hàng <svg class="ico" viewBox="0 0 24 24"><use href="#ad-arrow-up-right"/></svg></a></div></aside>
 <div class="workspace">
 <header><button class="plain" type="button" id="menu" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Ẩn thanh bên"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-menu"/></svg></button><a class="logo" id="top-logo" href="#home" aria-label="Social Pro · Tổng quan quản trị" title="Tổng quan quản trị"><i class="sp-wordmark" aria-hidden="true"></i></a><div class="crumb">Quản trị <svg class="ico" viewBox="0 0 24 24"><use href="#ad-chevron-right"/></svg> <strong id="current"></strong></div><div class="spacer"></div><span class="pill" id="mode"></span><button class="plain" id="night" aria-label="Giao diện"></button><button class="plain" id="alerts" title="Thông báo" aria-label="Thông báo đơn hàng"></button><button id="refresh" class="plain" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-refresh-cw"/></svg></button><div class="profile"><span class="avatar">A</span><div><strong id="identity">Admin</strong><small>Quản trị viên</small></div></div><button id="logout" class="plain" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-log-out"/></svg></button></header>
 <main id="main"></main></div></div>
@@ -1128,8 +1192,120 @@ const orderColumns=['Mã đơn','Khách hàng','Dịch vụ','Thành tiền','Tr
 const labelId=o=>o.order_code||o.api_order_id||o.id.split('_').at(-1).slice(0,9);
 function orderRow(o){
  const key=state(o);
- return [el('blue','#'+esc(labelId(o))),customer(o.uid),`<span class="clip" title="${esc(o.service_name)}">${esc(o.service_name)}</span>`,`<b>${money(o.total_price)}</b>`,badge(key==='pending'?states[key][0]:o.status,states[key][2]),el('muted',date(o.created_at)),button('order',view==='home'?icon('chevron-right')+'<span hidden>Chi tiết đơn</span>':'Chi tiết',o.id,view==='home'?'plain':'mini')];
+ return [el('blue','#'+esc(labelId(o))),customer(o.uid),`<span class="clip" title="${esc(o.service_name)}">${esc(o.service_name)}</span>`,`<b>${money(o.total_price)}</b>`,badge(o.status||states[key][0],states[key][2]),el('muted',date(o.created_at)),button('order',view==='home'?icon('chevron-right')+'<span hidden>Chi tiết đơn</span>':'Chi tiết',o.id,view==='home'?'plain':'mini')];
 }
+// Provider wallet stays in the current admin session. Thresholds belong to the authenticated admin.
+let sourceWallet=null;
+const balancePeriod=60000;
+function stopBalance(){
+  clearTimeout(sourceWallet?.timer);sourceWallet=null;
+  $('funds-rail').hidden=true;$('funds-rail').replaceChildren();
+}
+function beginBalance(s){
+  stopBalance();
+  if(!s||s.staff)return;
+  sourceWallet={s,info:null,loading:false,warning:'',next:0,threshold:0,revision:0};
+  requestBalance();
+}
+function requestBalance(){
+  const w=sourceWallet;
+  if(!w||session!==w.s||w.s.staff||w.loading||document.hidden)return;
+  clearTimeout(w.timer);
+  if(Date.now()>=w.next)return fetchBalance(w);
+  w.timer=setTimeout(()=>requestBalance(),w.next-Date.now());
+}
+document.addEventListener('visibilitychange',()=>requestBalance());
+async function fetchBalance(w){
+  const revision=w.revision;
+  w.loading=true;
+  if(!w.info)paintBalance();
+  try{
+    const info=await adminDvs('giamxhBalance',{});
+    if(w!==sourceWallet||w.s!==session)return;
+    if(!['USD','VND'].includes(info.currency)||!Number.isFinite(info.amount)||!Number.isSafeInteger(info.checkedAt)||
+        info.checkedAt<=0||info.checkedAt>8640000000000000)fail('Chưa nhận được số dư hợp lệ.');
+    if(!Number.isFinite(info.threshold)||info.threshold<=0)fail('Cập nhật DonHang.gs để sử dụng ngưỡng cảnh báo.');
+    if(w.revision===revision||w.info?.currency!==info.currency)w.threshold=info.threshold;
+    w.info=info;w.warning='';
+  }catch(e){
+    if(w!==sourceWallet||w.s!==session)return;
+    w.warning=safeError(e);
+  }finally{
+    if(w===sourceWallet&&w.s===session){
+      w.loading=false;
+      w.next=Date.now()+balancePeriod;
+      paintBalance();
+      requestBalance();
+    }
+  }
+}
+function paintBalance(){
+  const w=sourceWallet,rail=$('funds-rail'),card=$('funds-box');
+  if(!w||session!==w.s||w.s.staff)return;
+  const info=w.info,failed=!!w.warning,usd=info?.currency==='USD';
+  const low=info&&info.amount<=w.threshold,empty=info&&info.amount<=0;
+  const tone=failed?'gray':!info?'':empty?'red':low?'orange':'green';
+  const state=failed?(info?'Dữ liệu cũ':'Chưa cập nhật'):!info?'Đang kiểm tra':empty?'Hết số dư':low?'Sắp hết tiền':'Trên ngưỡng';
+  const cash=n=>num(n,8)+' '+info.currency;
+  const value=info?cash(info.amount):'—';
+  const rate=usd&&Number.isFinite(info.fx)&&info.fx>0?info.fx:null;
+  const converted=rate?'≈ '+money(Math.round(info.amount*rate)):'';
+  const stamp=info?new Date(info.checkedAt).toLocaleString('vi-VN',{timeZone:zone,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+  rail.hidden=false;rail.dataset.tone=tone;
+  rail.innerHTML='<span>'+icon('wallet')+' Số dư GIAMXH</span><strong>'+value+'</strong>'+
+    (failed||low?'<small>'+state+'</small>':'');
+  if(!card)return;
+  card.dataset.tone=tone;
+  card.setAttribute('aria-busy',String(w.loading));
+  const symbol=empty||low?'bell':'wallet';
+  const detail=failed?esc(w.warning):low?'Nạp thêm vào GIAMXH để tránh gián đoạn đơn hàng.':
+    info?'Tự động cập nhật mỗi phút.':'Đang lấy số dư từ GIAMXH…';
+  card.innerHTML=`<div class="fund-main">
+    <span class="fund-icon">${icon(symbol)}</span>
+    <div><div class="fund-title">Số dư GIAMXH ${badge(state,tone)}</div>
+    <div class="fund-value"><strong>${value}</strong><span>${converted}</span></div></div></div>
+    <div class="fund-info"><b>${detail}</b>
+    <small>${info?'Tự động · '+stamp+(rate?' · 1 USD ≈ '+money(rate):''):''}</small></div>
+    <div class="fund-tools">${info?'<button type="button" id="fund-alert">'+icon('bell')+' Chỉnh ngưỡng báo</button><small>Báo khi ≤ '+cash(w.threshold)+'</small>':'<small>Tự động cập nhật</small>'}</div>`;
+  if(info)$('fund-alert').onclick=()=>{
+    const form=popup('Ngưỡng báo số dư GIAMXH',
+      '<p>Cảnh báo khi số dư bằng hoặc thấp hơn mức bạn đặt. Mức này áp dụng trên mọi thiết bị đăng nhập cùng tài khoản quản trị.</p>'+
+      number('Ngưỡng cảnh báo ('+info.currency+')','threshold',w.threshold,usd?0.000001:1,usd?1e9:1e12,usd?0.000001:1)+
+      '<small id="threshold-estimate" aria-live="polite"></small>'+
+      '<div class="controls">'+button('close','Hủy')+'<button class="primary" type="submit">Lưu ngưỡng</button></div>');
+    const input=form.elements.threshold,save=form.querySelector('[type=submit]');
+    input.inputMode=usd?'decimal':'numeric';
+    input.oninput=()=>{
+      const n=input.valueAsNumber;
+      $('threshold-estimate').textContent=rate&&input.validity.valid&&n>0?'Khoảng '+money(Math.round(n*rate))+' theo tỷ giá đã lưu.':'';
+    };
+    input.oninput();
+    input.select();
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(w!==sourceWallet||w.s!==session||info.currency!==w.info.currency)return dialog.close();
+      const val=input.valueAsNumber;
+      if(save.disabled||!Number.isFinite(val)||val<=0||!form.reportValidity())return;
+      save.disabled=true;save.textContent='Đang lưu…';input.readOnly=true;
+      try{
+        const res=await adminDvs('giamxhSetThreshold',{currency:info.currency,threshold:val});
+        if(w!==sourceWallet||w.s!==session)return;
+        if(res.currency!==info.currency||res.threshold!==val)fail('Chưa xác nhận được ngưỡng mới.');
+        if(w.info.currency===info.currency){
+          w.revision++;
+          w.threshold=val;paintBalance();
+        }
+        if(form.isConnected&&dialog.open)dialog.close();
+        toast('Đã lưu ngưỡng cảnh báo '+cash(val)+'.');
+      }catch(error){
+        if(form.isConnected)form.querySelector('.error').textContent=safeError(error);
+      }finally{
+        save.disabled=false;save.textContent='Lưu ngưỡng';input.readOnly=false;
+      }
+    };
+  };
+}
+
 function draw(){
   if(!session)return;nav();
   const isHome=view==='home';
@@ -1170,8 +1346,10 @@ function draw(){
     head=title('Nhật ký quản trị','Lịch sử thay đổi số dư, giá bán, quyền truy cập và trạng thái đơn hàng.');
     filtersUI=filters('Mã thao tác, đối tượng, người thực hiện',actions);
   }
-  main.innerHTML=head+(content||`<div class="box">${filtersUI}<div id="table"></div></div>`);
+  const walletCard=!session.staff&&(isHome||view==='services')?'<section id="funds-box" class="box" aria-label="Số dư GIAMXH" aria-live="polite"></section>':'';
+  main.innerHTML=head+walletCard+(content||`<div class="box">${filtersUI}<div id="table"></div></div>`);
 
+  if(walletCard)paintBalance();
   if($('range'))$('range').onchange=e=>{range=+e.target.value;draw()};
   if($('period'))$('period').onchange=e=>{period=e.target.value;pageNo=1;draw()};
   if($('query'))$('query').oninput=e=>{query=e.target.value;pageNo=1;renderTable()};
@@ -1228,6 +1406,7 @@ const checkField=(label,name,checked=false,req=false)=>`<label class="check"><in
 const choice=(label,key,options,value)=>`<label>${label}<select name="${key}" required>${Object.entries(options).map(([k,t])=>opt(k,t,value)).join('')}</select></label>`;
 const verify=checkField('Tôi đã kiểm tra đơn, số tiền và kết quả bên nhà cung cấp.','verified',false,true);
 function popup(heading,html,submit,handler){
+  delete dialog.dataset.viewOrder;
   dialog.classList.remove('wide');formId=crypto.randomUUID();
   dialog.innerHTML=`<div class="panel-title"><h2>${esc(heading)}</h2><button type="button" data-act="close" aria-label="Đóng" class="plain">${icon('x')}</button></div>
   <form class="dialogbody">${html}<div class="error" role="alert"></div>${handler?'<div class="controls">'+button('close','Hủy')+'<button class="primary" type="submit">'+esc(submit)+'</button></div>':''}</form>`;
@@ -1366,11 +1545,12 @@ function orderDialog(o){
  const actions=[];
  if(!o.settled&&!o.refund_amount&&(waiting||manual&&/Chờ giao/.test(o.status)))actions.push(button('complete',manual?'Đã giao tài khoản':'Xác nhận hoàn thành',id,'primary'));
  if(!o.settled&&!o.refund_amount&&(waiting||/Chờ giao|^Một phần|^Đã hủy/.test(o.status)))actions.push(button('refund','Hoàn tiền',id,'danger'));
- if(o.channel==='apps-script'&&o.api_order_id&&!o.settled&&!realized(o))actions.push(button('dvsRefresh','Cập nhật GIAMXH',id,'primary'));
+ if(o.channel==='apps-script'&&o.api_order_id&&!o.settled&&!realized(o)&&!/^Một phần|^Đã hủy/.test(o.status))actions.push(button('dvsRefresh','Cập nhật GIAMXH',id,'primary'));
  if(realized(o))actions.push(button('cost','Cập nhật giá vốn',id));
  popup('Đơn #'+esc(labelId(o)),details({'Mã nội bộ':id,'Khách hàng':byUser.get(o.uid)?.username||o.uid,'Dịch vụ':o.service_name,'Liên kết / liên hệ':o.link,'Ghi chú':o.note||'—','Mã dịch vụ':o.service_id,'Mã dịch vụ GIAMXH':o.provider_service_id,'Bình luận':o.comments,'Mã giảm giá':o.coupon,'Chiết khấu':num(o.discount)+'%','Số lượng':num(o.quantity),'Còn lại':o.remains,'Đã trừ':money(o.total_price),'Đã hoàn':money(o.refund_amount),'Giá vốn':cost?money(cost.cost)+(cost.estimated?' (tạm tính)':''):'Chưa có','Trạng thái':o.status,'Thời gian':date(o.created_at)})+
  (o.status==='Chờ xử lý thủ công'?'<p>Đây là đơn chờ xử lý thủ công. Chỉ xác nhận sau khi giao dịch vụ.</p>':waiting?'<p>Đối chiếu trên GIAMXH trước khi xác nhận hoặc hoàn tiền. Không gửi lại đơn. Chờ ít nhất 2 phút từ lúc tạo.</p>':'')+
  (manual&&!realized(o)?'<p>Giao tài khoản qua kênh riêng trước khi xác nhận. Không ghi mật khẩu vào nhật ký.</p>':'')+(roleView()?'':actions.join('')));
+ dialog.dataset.viewOrder=id;
 }
 async function clickAction(action,id){
  const u=byUser.get(id),o=data.orders.find(t=>t.id===id);
@@ -1459,6 +1639,7 @@ const loaded=new Set();
 function fail(msg){throw Error(msg)}
 function ensure(s){if(!s||session!==s||s.uid!==auth.currentUser?.uid)fail('Phiên đăng nhập đã thay đổi.')}
 function hideApp(t,kind="denied"){
+  stopBalance();stopOrderFeed();
   stopHolds?.();stopHolds=null;
   stopWalletFeed();
   clearTimeout(otpTimeout);watchOrders?.();watchOrders=null;alerts=[];notifyCount();$('otp-open').hidden=true;
@@ -1516,7 +1697,46 @@ function readWallet(s){
 }
 
 
+// Reuse the order list read for live status updates while a list/report is open.
+let orderFeed=null;
+function stopOrderFeed(){
+  const f=orderFeed;orderFeed=null;
+  if(f){f.stop();f.release([]);loaded.delete('orders')}
+}
+function liveOrders(s){
+  if(orderFeed?.session===s)return orderFeed.ready;
+  stopOrderFeed();
+  const f={session:s,rows:[],loaded:false};
+  f.ready=new Promise((resolve,reject)=>{f.release=resolve;f.fail=reject});
+  orderFeed=f;
+  f.stop=fs.onSnapshot(fs.collection(db,'orders'),{includeMetadataChanges:true},snap=>{
+    if(f!==orderFeed||session!==s||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+    if(f.loaded&&!snap.docChanges().length)return;
+    f.rows=snap.docs.map(doc=>{
+      const o=doc.data();
+      return {...o,id:doc.id,created_at:timestamp(o.created_at??o.createdAt)};
+    }).sort((a,b)=>b.created_at-a.created_at);
+    if(!f.loaded){f.loaded=true;f.release(f.rows);return}
+    data.orders=f.rows;
+    if(!loaded.has('orders')||$('refresh').disabled)return;
+    if(view==='orders')renderTable();
+    else if(view==='home'||view==='reports')draw();
+    if(dialog.open&&dialog.dataset.viewOrder&&!busy){
+      const order=f.rows.find(o=>o.id===dialog.dataset.viewOrder);
+      if(order)orderDialog(order);
+      else dialog.close();
+    }
+  },err=>{
+    if(f!==orderFeed)return;
+    orderFeed=null;loaded.delete('orders');
+    if(!f.loaded)f.fail(err);
+    else if(session===s)toast('Cập nhật đơn hàng bị gián đoạn. Vui lòng tải lại dữ liệu.',true);
+  });
+  return f.ready;
+}
+
 async function list(table,s){
+ if(table==='orders')return liveOrders(s);
  if(table==='transactions')return readWallet(s);
  const docs=[];let cursor;
  while(true){
@@ -2001,7 +2221,7 @@ async function adminDvs(action,params){
    if(!reply.ok||payload.app!=='socialpro-accounts-spark-v1'||payload.shop!==2||payload.project!==firebaseConfig.projectId)throw Error();
  }catch{fail('Kiểm tra kết nối mạng và phiên bản triển khai DonHang.gs trong SocialPro Tài Khoản.')}
  ensure(s);
- if(!payload.ok&&payload.code==='invalid'&&['giamxhCatalog','giamxhMaintenance'].includes(action))fail('Cập nhật DonHang.gs và triển khai Phiên bản mới trên ứng dụng Tài Khoản hiện có.');
+ if(!payload.ok&&payload.code==='invalid'&&['giamxhSetThreshold','giamxhBalance','giamxhCatalog','giamxhMaintenance'].includes(action))fail('Cập nhật DonHang.gs và triển khai Phiên bản mới trên ứng dụng Tài Khoản hiện có.');
  if(!payload.ok)fail(({denied:'Cần đăng nhập bằng quản trị viên.',key:'Chưa có GIAMXH_API_KEY trong Thuộc tính của tập lệnh.',
     closed:'Dịch vụ nguồn đang tạm dừng.',changed:'Đơn đã thay đổi, hãy tải lại.',notFound:'Không tìm thấy mã này trong danh sách dịch vụ GIAMXH.',
     unsupported:'Chỉ hỗ trợ Default và Custom Comments có giá, loại tiền và giới hạn hợp lệ.',
@@ -2287,6 +2507,7 @@ async function loadView(force=false){
  if(view!=='services')catalog=null;
  const s=session,v=view,r=++revision;
  if(!s)return;
+ if(force||!needed[v]?.includes('orders'))stopOrderFeed();
  if(force){stopWalletFeed();loaded.clear();products=catalog=null}
  $('refresh').disabled=true;nav();
  const keys=(s.staff?['orders']:needed[v]).filter(t=>!loaded.has(t));
@@ -2303,7 +2524,7 @@ async function loadView(force=false){
   if(v==='services'&&!catalog){const doc=await prices(s);if(revision!==r)return;catalog=serviceRows(doc)}
   if(v==='services')followHolds(s);
   if(v==='premium'&&!products){const doc=await prices(s);if(revision!==r)return;products=productRows(doc)}
-  keys.forEach((k,i)=>{data[k]=k==='transactions'?(walletFeed?.rows||result[i]):result[i];loaded.add(k)});
+  keys.forEach((k,i)=>{data[k]=k==='transactions'?(walletFeed?.rows||result[i]):k==='orders'?(orderFeed?.rows||result[i]):result[i];loaded.add(k)});
   indexes();draw();
  }catch(e){
   if(session!==s||revision!==r)return;
@@ -2479,7 +2700,7 @@ function notifications(s){
    const fresh=snap.docChanges().some(c=>c.type==='added'&&timestamp(c.doc.data().created_at)>readAt);
    alerts=snap.docs.map(d=>({id:d.id,time:timestamp(d.data().created_at),name:d.data().service_name||'Đơn mới',status:d.data().status}));
    if(!first&&fresh)toast('Có đơn hàng mới. Bấm chuông để xem.');
-   if(!first)for(const k of ['orders','orderCosts','users'])loaded.delete(k);
+   if(!first)for(const k of ['orders','orderCosts','users'])if(k!=='orders'||!orderFeed)loaded.delete(k);
    first=false;notifyCount();
  },()=>{if(session===s)$('alerts').title='Không tải được thông báo. Kiểm tra quyền Firestore.'});
 }
@@ -2544,7 +2765,7 @@ function observe(user){
    if(session?.uid===uid)return;
    session={uid,staff,name:String(profile.data().username||user.displayName||user.email?.split('@')[0]||'Admin')};
    $('mode').textContent='Firebase Spark';$('mode').className='pill green';
-   clearTimeout(slowTimer);$('app').hidden=false;$('gate').hidden=true;indexes();notifications(session);route();
+   clearTimeout(slowTimer);$('app').hidden=false;$('gate').hidden=true;indexes();notifications(session);beginBalance(session);route();
   },denied);
  },denied);
 }
