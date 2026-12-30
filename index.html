@@ -2796,7 +2796,9 @@ function applyService(s,store=shopDoc){
   const adjust=s.preview&&isPrice(customRate)?{price100:customRate/100,rate:String(customRate/10000)}:{};
   const sale=panelOf(store).sales?.[s.id];
   const spark=s.preview&&!s.empty&&sale?.enabled===true&&sale.provider==='dvsmm'&&panelOf(store).paused?.[s.id]===false?sale.version:'';
-  const limits=spark?{min:sale.min,max:sale.max,reaction:false}:{};
+  const linked=sale?.enabled===true&&sale.provider==='dvsmm';
+  const limits=linked&&isPrice(sale.min)&&isPrice(sale.max)&&sale.min<=sale.max?
+    {min:sale.min,max:sale.max,homeMax:sale.max,...(spark?{reaction:false}:{})}:{};
   const sv=menuOrder.serverNumber(s,source?.remoteName);
   return {...s,sv,...adjust,...machineText(store,s),...limits,maintenance,spark,badges:(s.badges||[]).filter(v=>!/bảo trì/i.test(v))};
 }
@@ -3183,7 +3185,7 @@ let chosenMachine=false,buyDraft=null;
 function readDraft(){
   const form=$('sp-order');
   if(!form||!service)return null;
-  return {id:service.id,min:service.min,fields:[...form.elements].filter(n=>n.id).map(n=>[n.id,n.value,n.checked])};
+  return {id:service.id,min:service.min,max:limitFor(service),fields:[...form.elements].filter(n=>n.id).map(n=>[n.id,n.value,n.checked])};
 }
 function restoreDraft(draft){
   if(!draft||!$('sp-order'))return;
@@ -3191,7 +3193,8 @@ function restoreDraft(draft){
     const field=$(id);
     if(!field||field.disabled&&field.type==='checkbox')return;
     if(id==='sp-qty'&&(draft.id!==service.id||!val||field.readOnly||
-      (draft.min!==service.min&&(+val===draft.min||+val<service.min||+val>limitFor(service)))))return;
+      (draft.min!==service.min&&+val===draft.min)||
+      ((draft.min!==service.min||draft.max!==limitFor(service))&&(+val<service.min||+val>limitFor(service)))))return;
     if(field.value!==val)field.value=val;
     if(checked!==undefined&&field.checked!==checked)field.checked=checked;
   });
@@ -3961,7 +3964,11 @@ const bulk=(()=>{
    ui('reaction').parentElement.hidden=!s?.reaction;
    ui('limit').textContent=s?'('+fmt(s.min)+' – '+fmt(s.max)+')':'';
    const quantity=ui('qty');
+   const oldMin=Number(quantity.min),oldMax=Number(quantity.max),oldQty=quantity.valueAsNumber;
+   const changed=s&&(oldMin!==s.min||oldMax!==s.max);
    quantity.min=s?.min||1;quantity.max=s?.max||1;quantity.readOnly=!!s?.comments;
+   // Khi đồng bộ, giữ số khách tự nhập nếu còn hợp lệ và không sửa đơn đã xếp hàng.
+   if(!reset&&changed&&!s.comments&&(oldQty===oldMin||oldQty<s.min||oldQty>s.max||!Number.isFinite(oldQty)))quantity.value=s.min;
    if(reset){
      quantity.value=s?.min||'';
      ui('comments').value='';

@@ -1689,7 +1689,7 @@ function draw(){
     const list=showOld?catalog.rows:catalog.activeRows;
     const active=list.filter(s=>s.active&&!s.giaHold).length;
     head=title(showOld?'Bảng giá cũ':'Dịch vụ tương tác',showOld?'Dành cho các phiên bản dùng bảng giá cũ.':active+' hoạt động · '+(list.length-active)+' bảo trì',
-      button('oldList',showOld?'Quay lại danh mục':'Bảng giá cũ')+(showOld?'':button('addService','<span aria-hidden="true">＋</span> Thêm dịch vụ')+button('giaCheck','Cập nhật bảo trì')+button('giaSync','Đồng bộ GIAMXH','','primary')));
+      button('oldList',showOld?'Quay lại danh mục':'Bảng giá cũ')+(showOld?'':button('addService','<span aria-hidden="true">＋</span> Thêm dịch vụ')+button('giaCheck','Cập nhật giới hạn và bảo trì')+button('giaSync','Đồng bộ GIAMXH','','primary')));
     filtersUI=filters('Tên dịch vụ hoặc mã máy chủ',showOld?{}:serviceOpts,`<select id="group" aria-label="Nền tảng">${opt('','Mọi nền tảng',group)}${(showOld?[...new Set(list.map(t=>t.platform))]:shopPlatforms).map(n=>opt(n,n,group)).join('')}</select>`);
   }else if(view==='premium'){
     const packs=products.flatMap(p=>p.packages),left=packs.filter(k=>k.inStock).length;
@@ -1960,8 +1960,10 @@ async function clickAction(action,id){
      ensure(s);
      if(view!=='services')return;
      await loadView(true);
-     if(session===s)toast(res.mapped?res.blocked+'/'+res.mapped+' mã nguồn đang bảo trì.':'Chưa có mã GIAMXH liên kết.');
-   }finally{btn.disabled=false;btn.textContent='Cập nhật bảo trì'}
+     if(session===s)toast(!res.mapped?'Chưa có mã GIAMXH liên kết.':
+       Number.isSafeInteger(res.limitsChecked)?'Đã kiểm tra '+res.limitsChecked+' máy chủ, cập nhật giới hạn '+res.limitsUpdated+'. Có '+res.blocked+' mã bảo trì.':
+       'Đã kiểm tra bảo trì. Hãy cập nhật DonHang.gs để đồng bộ số lượng.');
+   }finally{btn.disabled=false;btn.textContent='Cập nhật giới hạn và bảo trì'}
    return;
  }
  case 'giaSync':return openGia();
@@ -2524,7 +2526,9 @@ function panelRows(doc){
    const sale=panelOf(doc).sales?.[s.id];
    const missingLink=!!panelOf(doc).giaSync&&s.category==='Cảm Xúc Ẩn'&&!sale?.enabled;
    const giaHold=sale?.enabled===true&&sale.provider==='dvsmm'&&doc.giaMaintenance?.['p'+sale.providerId]||'';
-   return {...s,...machineText(doc,s),giaHold,price4,price:price4/10000,missingLink,active:!missingLink&&!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
+   const limits=sale?.enabled===true&&sale.provider==='dvsmm'&&isPrice(sale.min)&&isPrice(sale.max)&&sale.min<=sale.max?
+     {min:sale.min,max:sale.max}:{};
+   return {...s,...machineText(doc,s),...limits,giaHold,price4,price:price4/10000,missingLink,active:!missingLink&&!isPaused(doc,s),accept:sale?.enabled===true&&sale.provider==='dvsmm',
      providerId:sale?.providerId||0,currency:sale?.currency||'',rateUnit:sale?.rateUnit||0,fx:sale?.fx||0,version:sale?.version||''};
  });
  return menuOrder.sort(rows,doc);
@@ -2596,12 +2600,27 @@ function bindDvs(form,previous){
  form.addEventListener("input",()=>{form.querySelector(".error").textContent=""});
  const f=form.elements,config=form.querySelector('.dvs-config'),test=form.querySelector('.dvs-test'),
    result=form.querySelector('.dvs-result'),price=form.querySelector('.dvs-pricing'),cost=form.querySelector('.dvs-cost');
- let version=0;
+ let version=0,localLimits=null;
+ function useLimits(source){
+   // Các mẫu cũ chỉ có trường kiểm tra GIAMXH, không có ô nhập giới hạn.
+   const min=f.namedItem('min'),max=f.namedItem('max');
+   if(!min||!max)return;
+   const linked=f.accept.checked;
+   if(linked&&!localLimits)localLimits=[min.value,max.value];
+   min.readOnly=max.readOnly=linked;
+   if(source){
+      min.value=source.min;max.value=source.max;
+   }else if(localLimits){
+      [min.value,max.value]=localLimits;
+      if(!linked)localLimits=null;
+   }
+ }
  function reset(){
+   useLimits(null);
    version++;form._source=null;config.hidden=!f.accept.checked;
    price.hidden=true;test.disabled=false;f.confirmed.checked=false;
    for(const el of config.querySelectorAll('input,select'))el.disabled=config.hidden||price.contains(el);
-   result.textContent='Kiểm tra để xem giá và giới hạn trước khi bật bán. Thao tác này không đặt đơn.';
+   result.textContent='Bấm Kiểm tra GIAMXH để lấy mức tối thiểu và tối đa của mã này. Thao tác này không đặt đơn.';
  }
  function totals(){
    const source=form._source;if(!source)return;
@@ -2621,7 +2640,7 @@ function bindDvs(form,previous){
      const {service:t}=await adminDvs('giamxhInspect',{id});
      if(!form.isConnected||version!==n)return;
      if(!t||t.id!==id)fail('Không khớp mã nguồn.');
-     form._source=t;
+     form._source=t;useLimits(t);
      result.textContent='#'+id+' · '+[giaClean(t.platform),giaClean(t.name)].filter(Boolean).join(' · ')+'\n'+t.type+' · '+num(t.min)+' – '+num(t.max)+' lượt\nGiá nguồn '+giaNum(t.rate)+' '+t.currency;
      price.hidden=false;
      for(const el of price.querySelectorAll('input,select'))el.disabled=false;
@@ -2640,8 +2659,9 @@ function mapping(form,v,s){
  if(!t||t.id!==+v.providerId)fail('Bấm Kiểm tra GIAMXH và đối chiếu dịch vụ trước khi lưu.');
  if(!v.confirmed||![1,1000].includes(rateUnit)||!(fx>0)||!Number.isFinite(fx)||(t.currency==='VND'&&fx!==1))fail('Kiểm tra lại đơn vị giá và tỷ giá.');
  if(t.type!==(s.comments?'Custom Comments':'Default'))fail('Kiểu dịch vụ chưa khớp với yêu cầu bình luận.');
- const min=Math.max(t.min,s.min),max=Math.min(t.max,s.max);
- if(min>max)fail('Khoảng số lượng của hai dịch vụ không trùng nhau.');
+ // Mã liên kết dùng chính xác giới hạn GIAMXH, kể cả khi vượt khoảng của mẫu cũ.
+ const {min,max}=t;
+ if(!isPrice(min)||!isPrice(max)||min>max)fail('Giới hạn số lượng GIAMXH không hợp lệ.');
  if(+v.rate+1e-10<t.rate*fx/rateUnit)fail('Giá bán thấp hơn giá vốn. Kiểm tra giá mỗi lượt và đơn vị giá nguồn.');
  return {provider:'dvsmm',providerId:t.id,remoteName:t.name,remotePlatform:t.platform,currency:t.currency,rateUnit,fx,min,max};
 }
@@ -2668,7 +2688,9 @@ function newService(previous){
      price4:Math.round(Number(v.rate)*10000),min:+v.min,max:+v.max,notice:textField(v.notice,250,true),comments:!!v.comments};
    if(!shopPlatforms.includes(item.platform)||!isPrice(item.id)||!isPrice(item.min)||!isPrice(item.max)||item.min>item.max||
      !isPrice(item.price4)||!Number.isSafeInteger(item.price4*item.max))fail('Kiểm tra mã, giá và số lượng tối thiểu, tối đa.');
-   return {action:previous?'catalogEdit':'catalogAdd',item,previous,on:v.state==='on',accept:!!v.accept,mapping:mapping(form,v,item),reason:'Cập nhật dịch vụ tương tác'};
+   const linked=mapping(form,v,item);
+   if(linked){item.min=linked.min;item.max=linked.max}
+   return {action:previous?'catalogEdit':'catalogAdd',item,previous,on:v.state==='on',accept:!!v.accept,mapping:linked,reason:'Cập nhật dịch vụ tương tác'};
  });
  bindDvs(form,value);
  if(previous)form.elements.server.readOnly=true;
@@ -2800,7 +2822,7 @@ async function saveCatalog(tx,ref,record,r){
    record('#'+r.id+' · '+s.name,serviceOpts[r.before?'on':'off'],serviceOpts[r.on?'on':'off']);
  }else if(r.action==='machineEdit'){
    const s=rows.find(t=>t.id===r.id);
-   if(!s||s.added||['name','notice','price4','active','version'].some(k=>s[k]!==r.original[k]))stale();
+   if(!s||s.added||['name','notice','price4','active','version','min','max'].some(k=>s[k]!==r.original[k]))stale();
    if(rows.some(t=>t.id!==r.id&&t.platform===s.platform&&plain(t.category)===plain(s.category)&&plain(t.name)===plain(r.name)))
      fail('Dịch vụ đã có trong nhóm này.');
    (panel.labels??={})[r.id]={name:r.name,notice:r.notice};
@@ -2839,11 +2861,18 @@ function serviceRows(doc){
     rows.push({platform:p.name||key,key,i,j,id:String(sv.id??''),name:service.name||'',desc:sv.desc||'',price:Number(sv.price),min:service.min});
   }));
  }
- return {rows,stored:src!==DEFAULT_PLATFORMS,activeRows:panelRows(doc),holds:JSON.stringify(doc.giaMaintenance||{})};
+ return {rows,stored:src!==DEFAULT_PLATFORMS,activeRows:panelRows(doc),holds:giaAvailability(doc)};
 }
 async function prices(s){
  const doc=await fs.getDocFromServer(fs.doc(db,'settings','servicesData'));
  ensure(s);return doc.data()||{};
+}
+function giaAvailability(doc){
+ const ranges=[];
+ for(const [id,sale] of Object.entries(panelOf(doc).sales||{})){
+   if(sale?.enabled===true&&sale.provider==='dvsmm')ranges.push([id,sale.providerId,sale.min,sale.max]);
+ }
+ return JSON.stringify([doc.giaMaintenance||{},ranges]);
 }
 let stopHolds=null;
 function followHolds(s){
@@ -2851,7 +2880,7 @@ function followHolds(s){
  stopHolds=fs.onSnapshot(fs.doc(db,'settings','servicesData'),snap=>{
    if(session!==s||!catalog||view!=='services'||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
    const doc=snap.data()||{};
-   if(catalog.holds===JSON.stringify(doc.giaMaintenance||{}))return;
+   if(catalog.holds===giaAvailability(doc))return;
    catalog=serviceRows(doc);
    const typing=document.activeElement===$('query'),caret=$('query')?.selectionStart;
    draw();
